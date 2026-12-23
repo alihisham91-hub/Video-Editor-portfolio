@@ -1,0 +1,40 @@
+backend:
+  name: github
+  repo: alihisham91-hub/ali-hisham-portfolio
+  branch: main
+  base_url: https://YOUR-SITE.pages.dev
+  auth_endpoint: /api/auth
+
+media_folder: "assets/thumbnails"
+public_folder: "/assets/thumbnails"
+
+collections:
+  - name: "portfolio"
+    label: "Portfolio"
+    files:
+      - label: "Projects"
+        name: "projects"
+        file: "projects.json"
+        fields:
+          - label: "Projects List"
+            name: "projects"
+            widget: "list"
+            fields:
+              - { label: "ID (no spaces)", name: "id", widget: "string" }
+              - { label: "Index (e.g. 01)", name: "index", widget: "string" }
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Client", name: "client", widget: "string" }
+              - label: "Category"
+                name: "category"
+                widget: "select"
+                options: ["commercial", "ai", "social", "cinematography"]
+              - { label: "Year", name: "year", widget: "string", default: "2026" }
+              - label: "Aspect Ratio"
+                name: "aspect"
+                widget: "select"
+                options: ["16:9", "9:16", "4:5", "1:1"]
+              - { label: "Role", name: "role", widget: "string" }
+              - { label: "Tools", name: "tools", widget: "string" }
+              - { label: "Editing Breakdown", name: "breakdown", widget: "text" }
+              - { label: "Thumbnail URL or Upload", name: "thumbnailUrl", widget: "image", required: false }
+              - { label: "Vimeo / YouTube Embed URL", name: "embedUrl", widget: "string", required: false }
