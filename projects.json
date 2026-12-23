@@ -1,0 +1,102 @@
+{
+  "projects": [
+    {
+      "id": "vaseline",
+      "index": "01",
+      "title": "Vaseline Gluta-Hya SPF 50",
+      "client": "Vaseline (UAE)",
+      "category": "ai",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Editing · Compositing · Motion · Sound",
+      "tools": "After Effects · DaVinci Resolve · Veo",
+      "breakdown": "9:16 paid-social spec pairing AI-generated midday sunlight atmosphere with masked product compositing and Liquid Glass motion graphics.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    },
+    {
+      "id": "eskandarani",
+      "index": "02",
+      "title": "Omar Eskandarani Podcast",
+      "client": "Omar Eskandarani",
+      "category": "social",
+      "year": "2026",
+      "aspect": "9:16",
+      "role": "Editing · Multicam · Motion",
+      "tools": "Premiere Pro · After Effects · Whisper",
+      "breakdown": "45-minute cultural podcast edit plus high-retention vertical hook clip cut for social reach.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    },
+    {
+      "id": "attention",
+      "index": "03",
+      "title": "Attention",
+      "client": "Attention",
+      "category": "commercial",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Cinematography · Editing · Color",
+      "tools": "Sony a7S III · DaVinci Resolve · Premiere Pro",
+      "breakdown": "Commercial brand spot filmed on S-Log3 and finished with crisp pacing and sound design.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    },
+    {
+      "id": "buckets",
+      "index": "04",
+      "title": "Buckets Wings",
+      "client": "Buckets Wings",
+      "category": "commercial",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Cinematography · Editing · Color",
+      "tools": "Sony a7S III · DaVinci Resolve",
+      "breakdown": "Fast-paced food & beverage commercial designed for paid social and brand reels.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    },
+    {
+      "id": "glc",
+      "index": "05",
+      "title": "GLC",
+      "client": "GLC",
+      "category": "commercial",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Cinematography · Editing · Color",
+      "tools": "Sony a7S III · DaVinci Resolve",
+      "breakdown": "Commercial production from end-to-end shoot to final graded master.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    },
+    {
+      "id": "dr-wael",
+      "index": "06",
+      "title": "Dr. Wael",
+      "client": "Dr. Wael",
+      "category": "commercial",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Cinematography · Editing · Motion",
+      "tools": "Sony a7S III · Premiere Pro · After Effects",
+      "breakdown": "Medical/clinic commercial series focused on clarity, trust, and modern pacing.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    },
+    {
+      "id": "fair-water",
+      "index": "07",
+      "title": "Fair Water",
+      "client": "Fair Water",
+      "category": "commercial",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Cinematography · Editing · Color",
+      "tools": "Sony a7S III · DaVinci Resolve",
+      "breakdown": "Brand commercial shot and edited with clean highlights and natural product tones.",
+      "thumbnailUrl": "",
+      "embedUrl": ""
+    }
+  ]
+}
