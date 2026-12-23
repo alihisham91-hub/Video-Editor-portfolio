@@ -442,7 +442,7 @@
   <!-- =========================================================
        CONFIGURATION & APPLICATION LOGIC
   ========================================================== -->
-  <script>
+   <script>
     // ---------------------------------------------------------
     // 1. SITE_CONFIG — Update your contact links & Showreel URL here
     // ---------------------------------------------------------
@@ -456,156 +456,55 @@
     };
 
     // ---------------------------------------------------------
-    // 2. PROJECTS_DATA — Drop in your Vimeo/YouTube embedUrl or thumbnailUrl
+    // 2. DYNAMIC PROJECTS LOADER (Reads from projects.json)
     // ---------------------------------------------------------
-    const PROJECTS_DATA = [
-      {
-        index: "01",
-        id: "vaseline-spf50",
-        title: "Vaseline Gluta-Hya SPF 50",
-        client: "Vaseline UAE (Spec)",
-        category: "AI & Hybrid",
-        categories: ["AI & Hybrid", "Commercials"],
-        aspect: "9:16",
-        colSpan: "md:col-span-4",
-        role: "Edit · Compositing · Color · AI Direction",
-        tools: "DaVinci Resolve, After Effects, Veo",
-        format: "9:16",
-        year: "2026",
-        brief: "Hybrid UAE paid-social spec pairing an AI-generated midday sun hook with crisp live-action S-Log3 product footage, After Effects compositing, and custom sound design to turn a static routine into a scroll-stopping spot.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(155deg, #2b1d14 0%, #141110 60%, #09090b 100%)"
-      },
-      {
-        index: "02",
-        id: "omar-eskandarani",
-        title: "Omar Eskandarani Podcast",
-        client: "Omar Eskandarani",
-        category: "Podcasts & Social",
-        categories: ["Podcasts & Social"],
-        aspect: "16:9",
-        colSpan: "md:col-span-8",
-        role: "Multi-cam Edit · Hooks · Sound Design",
-        tools: "Premiere Pro, After Effects",
-        format: "9:16 & 16:9",
-        year: "2026",
-        brief: "45-minute cultural podcast edited from multi-cam footage with tight broadcast audio mixing, plus high-retention vertical hook cutdowns built with kinetic Arabic typography and contextual B-roll.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(135deg, #1b1b1e 0%, #101012 58%, #070709 100%)"
-      },
-      {
-        index: "03",
-        id: "attention",
-        title: "Attention",
-        client: "Attention",
-        category: "Commercials",
-        categories: ["Commercials", "Cinematography"],
-        aspect: "9:16",
-        colSpan: "md:col-span-4",
-        role: "Cinematography · Edit · Color",
-        tools: "Sony a7S III, DaVinci Resolve",
-        format: "9:16",
-        year: "2026",
-        brief: "End-to-end commercial production shot on Sony a7S III in S-Log3 and finished in DaVinci Resolve with restrained editorial pacing and rich shadow contrast.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(160deg, #23201d 0%, #111113 65%, #070708 100%)"
-      },
-      {
-        index: "04",
-        id: "buckets-wings",
-        title: "Buckets Wings",
-        client: "Buckets",
-        category: "Commercials",
-        categories: ["Commercials", "Cinematography"],
-        aspect: "9:16",
-        colSpan: "md:col-span-4",
-        role: "Cinematography · Edit · Motion",
-        tools: "Sony a7S III, Premiere Pro, AE",
-        format: "9:16",
-        year: "2026",
-        brief: "High-energy F&B commercial cut to rhythmic percussion and tactile foley, highlighting crisp texture shots with clean motion typography overlays.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(155deg, #241914 0%, #121010 65%, #08080a 100%)"
-      },
-      {
-        index: "05",
-        id: "whiskey-library",
-        title: "Whiskey Library Trial Ad",
-        client: "Whiskey Library",
-        category: "AI & Hybrid",
-        categories: ["AI & Hybrid"],
-        aspect: "9:16",
-        colSpan: "md:col-span-4",
-        role: "Direct-Response Edit · Script · Sound",
-        tools: "Premiere Pro, After Effects",
-        format: "9:16",
-        year: "2026",
-        brief: "Performance-driven direct-response ad structured around an aggressive 3-second hook, tight visual pattern interrupts, and atmospheric sound design.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(150deg, #221c15 0%, #111011 65%, #070709 100%)"
-      },
-      {
-        index: "06",
-        id: "glc-commercial",
-        title: "GLC Commercial",
-        client: "GLC Paints",
-        category: "Commercials",
-        categories: ["Commercials", "Cinematography"],
-        aspect: "16:9",
-        colSpan: "md:col-span-8",
-        role: "Cinematography · Edit · Color",
-        tools: "DaVinci Resolve, Premiere Pro",
-        format: "16:9",
-        year: "2026",
-        brief: "Clean architectural commercial showcasing true-to-life pigment accuracy through calibrated DaVinci Resolve color grading and measured camera movement.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(135deg, #1a1d20 0%, #0f1012 60%, #070708 100%)"
-      },
-      {
-        index: "07",
-        id: "dr-wael",
-        title: "Dr. Wael",
-        client: "Dr. Wael Clinic",
-        category: "Commercials",
-        categories: ["Commercials", "Cinematography", "Podcasts & Social"],
-        aspect: "9:16",
-        colSpan: "md:col-span-4",
-        role: "Cinematography · Edit · Motion Graphics",
-        tools: "Premiere Pro, After Effects",
-        format: "9:16",
-        year: "2026",
-        brief: "Medical commercial and educational reel series translating complex topics into clear, reassuring visual stories supported by minimal motion graphics.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(155deg, #171e1e 0%, #0e1011 65%, #070709 100%)"
-      },
-      {
-        index: "08",
-        id: "fair-water",
-        title: "Fair Water",
-        client: "Fair Water",
-        category: "Commercials",
-        categories: ["Commercials", "Cinematography"],
-        aspect: "16:9",
-        colSpan: "md:col-span-12",
-        role: "Cinematography · Edit · Color",
-        tools: "Sony a7S III, DaVinci Resolve",
-        format: "16:9",
-        year: "2026",
-        brief: "Widescreen commercial showcase centered on crisp highlight roll-off, clean water textures, and minimalist commercial rhythm.",
-        thumbnailUrl: "",
-        embedUrl: "",
-        tone: "linear-gradient(135deg, #161b1e 0%, #0d0f11 62%, #060607 100%)"
-      }
-    ];
+    let PROJECTS_DATA = [];
+
+    const CATEGORY_MAP = {
+      commercial: "Commercials",
+      ai: "AI & Hybrid",
+      social: "Podcasts & Social",
+      cinematography: "Cinematography"
+    };
 
     const FILTERS = ["All", "Commercials", "AI & Hybrid", "Podcasts & Social", "Cinematography"];
+
+    async function loadProjects() {
+      try {
+        const res = await fetch(`./projects.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error("Failed to load projects.json");
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (data.projects || []);
+
+        PROJECTS_DATA = rawList.map((p, idx) => {
+          const rawCat = (p.category || "commercial").toLowerCase();
+          const mappedCategory = CATEGORY_MAP[rawCat] || p.category || "Commercials";
+          const aspect = p.aspect || "16:9";
+
+          return {
+            id: p.id || `project-${idx + 1}`,
+            index: p.index || String(idx + 1).padStart(2, "0"),
+            title: p.title || "Untitled Project",
+            client: p.client || "",
+            category: mappedCategory,
+            categories: Array.isArray(p.categories) ? p.categories : [mappedCategory],
+            aspect: aspect,
+            colSpan: p.colSpan || (aspect === "9:16" ? "md:col-span-4" : "md:col-span-8"),
+            role: p.role || "",
+            tools: p.tools || "",
+            format: p.format || aspect,
+            year: p.year || "2026",
+            brief: p.brief || p.breakdown || "",
+            thumbnailUrl: (p.thumbnailUrl || "").trim(),
+            embedUrl: (p.embedUrl || "").trim(),
+            tone: p.tone || "linear-gradient(155deg, #1b1b1e 0%, #101012 60%, #070709 100%)"
+          };
+        });
+      } catch (err) {
+        console.error("Error loading projects.json:", err);
+        PROJECTS_DATA = [];
+      }
+    }
 
     // ---------------------------------------------------------
     // 3. BILINGUAL UI STRINGS (EN / AR)
@@ -748,12 +647,10 @@
 
         return `
           <article onclick="openCaseModal('${p.id}')" class="gallery-card group cursor-pointer ${spanClass}">
-            <!-- Framed Visual -->
             <div class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
               ${bgContent}
             </div>
 
-            <!-- Editorial Metadata Strip -->
             <div class="flex items-start justify-between gap-4">
               <div>
                 <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1">
@@ -845,7 +742,7 @@
           <div class="w-full h-full flex flex-col items-center justify-center text-center p-8" style="background:${p.tone};">
             <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted mb-3">${p.index} / ${p.format}</div>
             <div class="text-xl text-bone font-medium mb-2">${p.title}</div>
-            <div class="font-mono text-[11px] text-muted max-w-md">Paste your Vimeo/YouTube embed or MP4 link into <span class="text-bone">PROJECTS_DATA</span> for <span class="text-bone">${p.id}</span> to stream here.</div>
+            <div class="font-mono text-[11px] text-muted max-w-md">Paste your Vimeo/YouTube embed or MP4 link into <span class="text-bone">projects.json</span> for <span class="text-bone">${p.id}</span> to stream here.</div>
           </div>
         `;
       }
@@ -902,13 +799,14 @@
     // ---------------------------------------------------------
     // 9. INIT
     // ---------------------------------------------------------
-    function init() {
+    async function init() {
       document.getElementById("contactEmailDisplay").textContent = SITE_CONFIG.email;
       document.getElementById("drawerEmailText").textContent = SITE_CONFIG.email;
       document.getElementById("linkLinkedin").href = SITE_CONFIG.linkedinUrl;
       document.getElementById("linkVimeo").href = SITE_CONFIG.vimeoUrl;
       document.getElementById("linkWhatsapp").href = SITE_CONFIG.whatsappUrl;
 
+      await loadProjects();
       renderFilters();
       renderWorkGrid();
 
@@ -923,5 +821,3 @@
 
     init();
   </script>
-</body>
-</html>
