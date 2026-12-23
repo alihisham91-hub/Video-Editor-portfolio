@@ -7,12 +7,12 @@
       "client": "Vaseline (UAE)",
       "category": "ai",
       "year": "2026",
-      "aspect": "16:9",
+      "aspect": "9:16",
       "role": "Editing · Compositing · Motion · Sound",
       "tools": "After Effects · DaVinci Resolve · Veo",
       "breakdown": "9:16 paid-social spec pairing AI-generated midday sunlight atmosphere with masked product compositing and Liquid Glass motion graphics.",
       "thumbnailUrl": "",
-      "embedUrl": "https://vimeo.com/1218836567?share=copy&fl=sv&fe=ci"
+      "embedUrl": "https://player.vimeo.com/video/1218836567"
     },
     {
       "id": "eskandarani",
@@ -25,9 +25,8 @@
       "role": "Editing · Multicam · Motion",
       "tools": "Premiere Pro · After Effects · Whisper",
       "breakdown": "45-minute cultural podcast edit plus high-retention vertical hook clip cut for social reach.",
-      "thumbnailUrl": "./thumbnails/attention.jpg"
+      "thumbnailUrl": "https://img.youtube.com/vi/xqTtYrGDSag/maxresdefault.jpg",
       "embedUrl": "https://www.youtube.com/embed/xqTtYrGDSag"
-
     },
     {
       "id": "attention",
@@ -40,9 +39,8 @@
       "role": "Cinematography · Editing · Color",
       "tools": "Sony a7S III · DaVinci Resolve · Premiere Pro",
       "breakdown": "Commercial brand spot filmed on S-Log3 and finished with crisp pacing and sound design.",
-      "thumbnailUrl": "",
-      "embedUrl":  "https://player.vimeo.com/video/1225003336"
-
+      "thumbnailUrl": "./thumbnails/attention.jpg",
+      "embedUrl": "https://player.vimeo.com/video/1225003336"
     },
     {
       "id": "buckets",
