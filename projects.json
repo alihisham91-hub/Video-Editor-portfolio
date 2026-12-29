@@ -15,22 +15,8 @@
       "embedUrl": "https://player.vimeo.com/video/1225003336"
     },
     {
-      "id": "eskandarani",
-      "index": "02",
-      "title": "Omar Eskandarani Podcast",
-      "client": "Omar Eskandarani",
-      "category": "social",
-      "year": "2026",
-      "aspect": "16:9",
-      "role": "Editing · Multicam · Motion",
-      "tools": "Premiere Pro · After Effects · Whisper",
-      "breakdown": "45-minute cultural podcast edit plus high-retention vertical hook clip cut for social reach.",
-      "thumbnailUrl": "https://img.youtube.com/vi/xqTtYrGDSag/maxresdefault.jpg",
-      "embedUrl": "https://www.youtube.com/embed/xqTtYrGDSag"
-    },
-    {
       "id": "vaseline",
-      "index": "03",
+      "index": "02",
       "title": "Vaseline Gluta-Hya SPF 50",
       "client": "Vaseline (UAE)",
       "category": "ai",
@@ -39,12 +25,14 @@
       "role": "Editing · Compositing · Motion · Sound",
       "tools": "After Effects · DaVinci Resolve · Veo",
       "breakdown": "9:16 paid-social spec pairing AI-generated midday sunlight atmosphere with masked product compositing and Liquid Glass motion graphics.",
-      "thumbnailUrl": "",
-      "embedUrl": "https://player.vimeo.com/video/1218836567"
+      "thumbnailUrl": "./thumbnails/vaseline-62ab889b3dcfe08d6618bdec.webp",
+      "embedUrl": "https://player.vimeo.com/video/1218836567",
+      "y": 50,
+      "x": 50
     },
     {
       "id": "buckets",
-      "index": "04",
+      "index": "03",
       "title": "Buckets Wings",
       "client": "Buckets Wings",
       "category": "commercial",
@@ -53,8 +41,26 @@
       "role": "Cinematography · Editing · Color",
       "tools": "Sony a7S III · DaVinci Resolve",
       "breakdown": "Fast-paced food & beverage commercial designed for paid social and brand reels.",
-      "thumbnailUrl": "./thumbnails/Buckets.jpg",
-      "embedUrl": "https://player.vimeo.com/video/1220393441"
+      "thumbnailUrl": "./thumbnails/buckets-1f0abe415a858b9837d720ed.webp",
+      "embedUrl": "https://player.vimeo.com/video/1220393441",
+      "y": 50,
+      "x": 50
+    },
+    {
+      "id": "eskandarani",
+      "index": "04",
+      "title": "Omar Eskandarani Podcast",
+      "client": "Omar Eskandarani",
+      "category": "social",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Editing · Multicam · Motion",
+      "tools": "Premiere Pro · After Effects · Whisper",
+      "breakdown": "45-minute cultural podcast edit plus high-retention vertical hook clip cut for social reach.",
+      "thumbnailUrl": "./thumbnails/eskandarani-0cc63a959feb94ef520d8aba.webp",
+      "embedUrl": "https://www.youtube.com/embed/xqTtYrGDSag",
+      "y": 50,
+      "x": 50
     },
     {
       "id": "glc",
@@ -63,12 +69,13 @@
       "client": "GLC",
       "category": "commercial",
       "year": "2026",
-      "aspect": "16:9",
+      "aspect": "9:16",
       "role": "Cinematography · Editing · Color",
       "tools": "Sony a7S III · DaVinci Resolve",
       "breakdown": "Commercial production from end-to-end shoot to final graded master.",
       "thumbnailUrl": "",
-      "embedUrl": ""
+      "embedUrl": "",
+      "start": 0
     },
     {
       "id": "dr-wael",
@@ -77,12 +84,13 @@
       "client": "Dr. Wael",
       "category": "commercial",
       "year": "2026",
-      "aspect": "16:9",
+      "aspect": "9:16",
       "role": "Cinematography · Editing · Motion",
       "tools": "Sony a7S III · Premiere Pro · After Effects",
       "breakdown": "Medical/clinic commercial series focused on clarity, trust, and modern pacing.",
       "thumbnailUrl": "",
-      "embedUrl": ""
+      "embedUrl": "",
+      "start": 0
     },
     {
       "id": "fair-water",
@@ -91,12 +99,13 @@
       "client": "Fair Water",
       "category": "commercial",
       "year": "2026",
-      "aspect": "16:9",
+      "aspect": "9:16",
       "role": "Cinematography · Editing · Color",
       "tools": "Sony a7S III · DaVinci Resolve",
       "breakdown": "Brand commercial shot and edited with clean highlights and natural product tones.",
       "thumbnailUrl": "",
-      "embedUrl": ""
+      "embedUrl": "",
+      "start": 0
     }
   ],
   "sections": [
