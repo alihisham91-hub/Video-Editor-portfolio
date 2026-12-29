@@ -32,8 +32,20 @@ canvas{width:auto;height:auto;max-width:100%;max-height:50vh;cursor:grab;touch-a
 input[type=range]{accent-color:var(--lime);padding:0}#status,#notice{color:var(--lime);white-space:pre-wrap}
 [hidden]{display:none!important}#view main{display:block}#view aside,#view .editing{display:none}
 @media(max-width:850px){main,#stage{display:block}aside{height:auto;position:static}#gallery{display:block}article{margin-bottom:22px}#grid{grid-template-columns:repeat(4,1fr);max-height:180px}}
+#publishPanel{width:min(550px,96vw);padding:24px}
+#publishPanel a{color:var(--lime)}
+#pubSetup nav{margin:18px 0 10px}
+#pubSetup [aria-pressed]{flex:1;padding:12px 6px}
+#pubSetup [aria-pressed=true]{border-color:var(--lime);color:var(--lime);background:#24301c}
+#pubSetup #toLive[aria-pressed=true],#liveGate{background:#39211d;color:#ffbaaa;border-color:#e7866b}
+#liveGate{padding:8px 16px;border-radius:10px;margin-top:14px}
+#pubCommit.live{background:#f59b80;color:#21120e}
+#pubStatus,#changes{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#pubStatus{color:var(--lime)}#pubStatus.error{color:#ffb29c}
+#changes{background:#111214;padding:14px;border-radius:10px;max-height:32vh;overflow:auto}
+#pubCheck,#pubCommit{flex:1}
 </style>
-<header><strong>◩　Muzzainy Films</strong><span id=state>Local draft</span><button id=undo>Undo</button><button id=redo>Redo</button><button id=preview>Preview</button><button id=export class=primary>Export ZIP ↓</button></header>
+<header><strong>◩　Muzzainy Films</strong><span id=state>Local draft</span><button id=undo>Undo</button><button id=redo>Redo</button><button id=preview>Preview</button><button id=export>Export ZIP ↓</button><button id=publish class=primary disabled>Publish ↗</button></header>
 <main><section>
 <small>01　/　Portfolio studio　1.2</small>
 <nav><h1>Selected work</h1><button id=phone>Phone</button><button class=editing id=add>＋ Project</button></nav>
@@ -56,6 +68,26 @@ input[type=range]{accent-color:var(--lime);padding:0}#status,#notice{color:var(-
 <label>Time　<output></output><input id=time type=range min=0 step=.01></label>
 <label>Zoom · drag the image to reposition<input id=zoom type=range min=1 max=4 step=.01 value=1></label>
 <footer><button id=reset>Center</button><button id=save>Save WebP</button><button id=apply class=primary>Apply cover</button></footer>
+</dialog>
+<dialog id=publishPanel aria-labelledby=pubTitle>
+<nav><h2 id=pubTitle>Publish to GitHub</h2><button id=pubClose>Close ×</button></nav>
+<small>alihisham91-hub / Video-Editor-portfolio</small>
+<div id=pubSetup>
+<nav><button id=toPreview aria-pressed=true>Publish to Preview</button><button id=toLive aria-pressed=false>Publish to Live</button></nav>
+<p id=destination></p>
+<label>GitHub token<input type=password autocomplete=off autocapitalize=off spellcheck=false id=pubKey placeholder="Fine-grained token for this repository"></label>
+<div class=hint>Use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a> with Contents read and write for this repository. It goes only to GitHub and is cleared when you close this window. Your local videos stay on this device.</div>
+<nav><button id=pubCheck class=primary>Review changes →</button></nav>
+</div>
+<div id=pubReview hidden>
+<h3 id=reviewTitle></h3>
+<div id=changes></div>
+<div id=liveGate hidden><p>Publishing to <b>main</b> can immediately update muzzainyfilms.pages.dev. This replaces the gallery and section order with this draft.</p>
+<label>Type <b>LIVE</b> to confirm this specific update<input id=confirmLive autocomplete=off autocapitalize=characters spellcheck=false></label></div>
+<nav><button id=pubBack>Back</button><button id=pubCommit disabled>Publish</button></nav>
+</div>
+<div role=status id=pubStatus></div>
+<a id=pubResult hidden target=_blank rel="noopener noreferrer">View commit on GitHub ↗</a>
 </dialog>
 <script>
 'use strict';
@@ -258,7 +290,7 @@ async function init(){
  let saved=await new Promise((res,rej)=>{let r=db.transaction('draft').objectStore('draft').get('v12');r.onsuccess=()=>res(r.result);r.onerror=rej})
  if(saved)({data,current}=saved)
  }catch{$('#state').textContent='Session only • export ZIP'}
- render();$('main').inert=false
+ render();$('main').inert=false;$('#publish').disabled=false
  if(!all().some(p=>!p.thumbnailUrl&&p.embedUrl))return
  batch()
 }
@@ -474,7 +506,7 @@ function zip(entries){
  }
  return new Blob([...body,...directory,new Uint8Array([80,75,5,6,0,0,0,0,...short(entries.length),...short(entries.length),...le(length),...le(offset),0,0])],{type:'application/zip'})
 }
-function packageDraft(data){
+function draftEntries(data){
  let copy=clone(data),entries=[]
  copy.projects.forEach((p,i)=>{
  p.index=String(i+1).padStart(2,'0')
@@ -484,8 +516,199 @@ function packageDraft(data){
  }
  })
  entries.push(['projects.json',new TextEncoder().encode(JSON.stringify(copy,null,2))])
- return zip(entries)
+ return entries
+}
+function packageDraft(data){
+ return zip(draftEntries(data))
 }
 $('#export').onclick=()=>{try{download(packageDraft(data),'Muzzainy-gallery-draft.zip');notice('Exported project data and new WebPs. Existing linked files stay in place.')}catch(e){notice('Export failed • '+e.message)}}
+// Publish gallery data and generated WebPs only. Never merge the editor branch.
+const repoName='alihisham91-hub/Video-Editor-portfolio'
+const previewBranch='studio-thumbnails-12'
+const pub=$('#publishPanel'),keyBox=$('#pubKey'),confirmBox=$('#confirmLive'),send=$('#pubCommit')
+let destination=previewBranch,review=null,working=false
+function message(t,error=false){
+ $('#pubStatus').textContent=t
+ $('#pubStatus').classList.toggle('error',error)
+}
+function choice(live){
+ if(working)return
+ destination=live?'main':previewBranch
+ review=null;confirmBox.value='';send.disabled=true
+ $('#pubReview').hidden=true;$('#pubSetup').hidden=false;$('#pubResult').hidden=true
+ $('#toPreview').setAttribute('aria-pressed',String(!live))
+ $('#toLive').setAttribute('aria-pressed',String(live))
+ $('#destination').textContent=live?'Live • main — requires a separate confirmation after review.':'Preview • '+previewBranch+' — leaves the live portfolio unchanged.'
+ message('')
+}
+function allowed(){
+ return !!review&&review.branch===destination&&
+  (review.branch===previewBranch||(review.branch==='main'&&confirmBox.value==='LIVE'))
+}
+function pending(v){
+ working=v
+ for(let el of pub.querySelectorAll('button,input'))el.disabled=v
+ send.disabled=v||!allowed()
+}
+async function github(path,method='GET',body){
+ const token=keyBox.value.trim()
+ if(!token)throw Error('Enter a GitHub token to review this branch.')
+ let res
+ try{
+ res=await fetch('https://api.github.com/repos/'+repoName+'/git/'+path,{
+ method,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',
+ headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},
+ body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(45000)})
+ }catch{throw Error('GitHub did not respond. Check the branch on GitHub before retrying.')}
+ if(!res.ok){
+ const help={401:'Check the token and its expiration.',403:'Select this repository under the correct owner, with Contents read and write. Check branch protections and rate limits.',404:'Check repository access and the destination branch.',409:'The branch changed. Review it again.',422:'GitHub rejected the update. Review the latest branch and its rules.'}
+ throw Error('GitHub '+res.status+' • '+(help[res.status]||'Check the branch and try again.'))
+ }
+ return res.json()
+}
+async function headOf(branch){
+ if(branch!=='main'&&branch!==previewBranch)throw Error('Invalid destination.')
+ return (await github('ref/heads/'+branch)).object.sha
+}
+async function readBranch(branch){
+ const head=await headOf(branch)
+ const tree=(await github('commits/'+head)).tree.sha
+ const files=await github('trees/'+tree+'?recursive=1')
+ if(files.truncated)throw Error('Incomplete repository listing. Use ZIP export.')
+ return {branch,head,tree,files:new Map(files.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]))}
+}
+function fromBase64(s){
+ return new TextDecoder().decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0)))
+}
+function checkDraft(copy){
+ if(!copy.projects.length||!Array.isArray(copy.sections))throw Error('Incomplete gallery.')
+ const ids=new Set()
+ for(const p of copy.projects){
+ if(!/^[a-zA-Z0-9_-]+$/.test(p.id)||ids.has(p.id))throw Error('Project IDs must be unique and use letters, digits, dashes or underscores.')
+ ids.add(p.id)
+ if([p.title,p.category,p.role,p.year,p.format].some(v=>/[<>]/.test(v||'')))throw Error('Remove angle brackets from the visible project text.')
+ if(p.embedUrl&&!/^https?:\/\/[^"<>\s]+$/i.test(p.embedUrl))throw Error('Check the playback link for '+p.title)
+ if(p.thumbnailUrl&&!/^(?:https?:\/\/[^"<>\s]+|\.\/thumbnails\/[a-z0-9_.-]+)$/i.test(p.thumbnailUrl))throw Error('Check the cover link for '+p.title)
+ }
+}
+function summary(old,copy,assets){
+ let prev=new Map(old.projects.map(p=>[p.id,p])),lines=[]
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+ for(let p of copy.projects){
+ let prior=prev.get(p.id)
+ if(!prior)lines.push('+ Add '+p.title)
+ else{
+ let fields=[...new Set([...Object.keys(p),...Object.keys(prior)])].filter(k=>k!=='index'&&!same(p[k],prior[k]))
+ if(fields.length)lines.push('• '+p.title+' — '+fields.map(k=>({thumbnailUrl:'cover',embedUrl:'video',x:'crop X',y:'crop Y'})[k]||k).join(', '))
+ }
+ prev.delete(p.id)
+ }
+ for(let p of prev.values())lines.push('− Remove '+p.title)
+ if(!same(old.projects.map(p=>p.id),copy.projects.map(p=>p.id)))lines.push('Gallery order → '+copy.projects.map(p=>p.title).join(' / '))
+ if(!same(old.sections,copy.sections))lines.push('Page order → '+copy.sections.join(' / '))
+ if(assets.length)lines.push('Cover files\n'+assets.map(a=>a.path).join('\n'))
+ return [copy.projects.length+' projects • '+assets.length+' cover files',copy.projects.filter(p=>!p.embedUrl).length+' without playback • '+copy.projects.filter(p=>!p.thumbnailUrl).length+' without covers','',...lines].join('\n')
+}
+async function prepare(branch){
+ const raw=JSON.stringify(data),entries=draftEntries(data)
+ let json=new TextDecoder().decode(entries.pop()[1]),copy=JSON.parse(json)
+ for(let entry of entries){
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',entry[1]))
+ const suffix=Array.from(digest.slice(0,12),v=>v.toString(16).padStart(2,'0')).join('')
+ const p=copy.projects.find(item=>item.thumbnailUrl==='./'+entry[0])
+ entry[0]='thumbnails/'+p.id+'-'+suffix+'.webp';p.thumbnailUrl='./'+entry[0]
+ }
+ json=JSON.stringify(copy,null,2)
+ checkDraft(copy)
+ const base=await readBranch(branch)
+ const oldSha=base.files.get('projects.json')
+ if(!oldSha)throw Error('Destination is missing projects.json. Review the repository first.')
+ const old=JSON.parse(fromBase64((await github('blobs/'+oldSha)).content))
+ const assets=entries.filter(([path])=>!base.files.has(path)).map(([path,bytes])=>({path,bytes}))
+ let other,warnings=[]
+ for(let p of copy.projects){
+ if(!p.thumbnailUrl?.startsWith('./thumbnails/'))continue
+ let path=p.thumbnailUrl.slice(2)
+ if(assets.some(a=>a.path===path)||base.files.has(path))continue
+ if(old.projects.some(before=>before.id===p.id&&before.thumbnailUrl===p.thumbnailUrl)){
+ warnings.push('Existing cover missing • '+p.title+' ('+path+')');continue
+ }
+ other??=await readBranch(branch==='main'?previewBranch:'main')
+ const sha=other.files.get(path)
+ if(!sha)throw Error('Cover file missing for '+p.title+'. Choose a replacement before publishing.')
+ assets.push({path,sha})
+ }
+ return {...base,raw,json,assets,description:[...warnings,summary(old,copy,assets)].join('\n'),unchanged:!assets.length&&JSON.stringify(old)===JSON.stringify(copy)}
+}
+function encodeBytes(bytes){
+ let s=''
+ for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384))
+ return btoa(s)
+}
+async function publishReviewed(plan){
+ if(!plan||plan!==review||!allowed()||plan.raw!==JSON.stringify(data))throw Error('Review the current draft before publishing.')
+ const {branch,head,tree,assets,json}=plan
+ if(await headOf(branch)!==head)throw Error('The branch has changed. Review the new changes before publishing.')
+ const items=[{path:'projects.json',type:'blob',mode:'100644',content:json}]
+ for(const asset of assets){
+ message('Preparing cover '+items.length+' of '+assets.length+'…')
+ const sha=asset.sha||(await github('blobs','POST',{encoding:'base64',content:encodeBytes(asset.bytes)})).sha
+ items.push({path:asset.path,type:'blob',mode:'100644',sha})
+ }
+ message('Preparing commit…')
+ const next=await github('trees','POST',{base_tree:tree,tree:items})
+ if(next.sha===tree)return null
+ const commit=await github('commits','POST',{message:'Update portfolio gallery and covers ('+(branch==='main'?'live':'preview')+')',parents:[head],tree:next.sha})
+ if(!allowed()||plan!==review||plan.raw!==JSON.stringify(data)||await headOf(branch)!==head)throw Error('The draft or branch changed. Review again.')
+ const result=await github('refs/heads/'+branch,'PATCH',{sha:commit.sha,force:false})
+ if(result.object.sha!==commit.sha)throw Error('Check the branch on GitHub before retrying.')
+ return commit.sha
+}
+
+$('#publish').onclick=()=>{
+ if(busy)return
+ choice(false);keyBox.value='';pub.showModal()
+}
+pub.oncancel=e=>{if(working)e.preventDefault()}
+pub.onclose=()=>{keyBox.value='';confirmBox.value='';review=null;send.disabled=true}
+$('#pubClose').onclick=()=>{if(!working)pub.close()}
+$('#toPreview').onclick=()=>choice(false)
+$('#toLive').onclick=()=>choice(true)
+$('#pubBack').onclick=()=>choice(destination==='main')
+confirmBox.oninput=()=>{send.disabled=working||!allowed()}
+$('#pubCheck').onclick=async()=>{
+ if(working)return
+ review=null;confirmBox.value='';pending(true);message('Comparing with '+destination+'…')
+ try{
+ const plan=await prepare(destination),live=plan.branch==='main'
+ if(plan.unchanged){message('No changes to publish on '+destination+'.\n'+plan.description);return}
+ review=plan
+ $('#pubSetup').hidden=true;$('#pubReview').hidden=false;$('#liveGate').hidden=!live
+ $('#reviewTitle').textContent=(live?'Live website':'Preview only')+' • '+plan.branch+' @ '+plan.head.slice(0,7)
+ $('#changes').textContent=plan.description
+ send.textContent=live?'Publish to Live':'Publish to Preview'
+ send.classList.toggle('live',live)
+ message('')
+ }catch(e){message(e.message,true)}
+ finally{pending(false)}
+}
+send.onclick=async()=>{
+ if(working||!allowed())return
+ const plan=review
+ pending(true);message('Checking '+plan.branch+'…')
+ try{
+ const sha=await publishReviewed(plan)
+ keyBox.value='';$('#pubReview').hidden=true;$('#pubSetup').hidden=true
+ if(sha){
+ $('#pubResult').href='https://github.com/'+repoName+'/commit/'+sha
+ $('#pubResult').hidden=false
+ message('Committed to '+plan.branch+' • '+sha.slice(0,7)+'. '+(plan.branch==='main'?'Live deployment may take a few minutes.':'The live site was left unchanged.'))
+ }else message('This version is already on '+plan.branch+'.')
+ }catch(e){
+ review=null;$('#pubReview').hidden=true;$('#pubSetup').hidden=false
+ message(e.message,true)
+ }finally{review=null;confirmBox.value='';pending(false)}
+}
+
 init()
 </script></html>
