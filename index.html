@@ -147,7 +147,7 @@
       border-bottom-color: var(--bone);
     }
   </style>
-</head>
+<style>@media(min-width:768px){#workGrid .gallery-card{grid-column:var(--placement)!important}}</style></head>
 <body class="font-sans selection:bg-bone selection:text-obsidian">
 
   <!-- Ultra-subtle tactile grain -->
@@ -445,6 +445,9 @@
         const res = await fetch(`./projects.json?v=${Date.now()}`);
         if (!res.ok) throw new Error("Failed to load projects.json");
         const data = await res.json();
+        for(const id of data.sections || []) {
+          if (["hero","work","about","contact"].includes(id)) document.querySelector("main").append(document.getElementById(id));
+        }
         const rawList = Array.isArray(data) ? data : (data.projects || []);
 
         PROJECTS_DATA = rawList.map((p, idx) => {
@@ -453,6 +456,8 @@
           const aspect = p.aspect || "16:9";
 
           return {
+            start: Number(p.start)||0, width: Number(p.width)|| (aspect==="9:16"?4:8),
+            x: p.x??50, y: p.y??50,
             id: p.id || `project-${idx + 1}`,
             index: p.index || String(idx + 1).padStart(2, "0"),
             title: p.title || "Untitled Project",
@@ -607,7 +612,7 @@
           : (p.aspect === "9:16" ? "md:col-span-4" : "md:col-span-8");
 
         const bgContent = p.thumbnailUrl
-          ? `<img src="${p.thumbnailUrl}" alt="${p.title}" class="card-visual w-full h-full object-cover" />`
+          ? `<img style="object-position:${p.x}% ${p.y}%" src="${p.thumbnailUrl}" alt="${p.title.replaceAll('&','&amp;').replaceAll('"','&quot;')}" class="card-visual w-full h-full object-cover" />`
           : `<div class="card-visual w-full h-full flex flex-col justify-between p-6" style="background:${p.tone};">
                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/40">${p.index} / ${p.category}</div>
                <div class="self-center w-12 h-12 rounded-full border border-bone/20 flex items-center justify-center text-bone/70 opacity-0 group-hover:opacity-100 transition duration-300">
@@ -617,7 +622,7 @@
              </div>`;
 
         return `
-          <article onclick="openCaseModal('${p.id}')" class="gallery-card group cursor-pointer ${spanClass}">
+          <article style="--placement:${activeFilter==='All'? ((p.start||'auto')+' / span '+p.width) : ('auto / span '+(p.aspect==='9:16'?4:8))}" onclick="openCaseModal('${p.id}')" class="gallery-card group cursor-pointer ${spanClass}">
             <div class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
               ${bgContent}
             </div>
@@ -794,3 +799,4 @@
   </script>
 </body>
 </html>
+

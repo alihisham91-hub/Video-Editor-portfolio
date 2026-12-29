@@ -1,18 +1,18 @@
 {
   "projects": [
     {
-      "id": "vaseline",
+      "id": "attention",
       "index": "01",
-      "title": "Vaseline Gluta-Hya SPF 50",
-      "client": "Vaseline (UAE)",
-      "category": "ai",
+      "title": "Attention",
+      "client": "Attention",
+      "category": "commercial",
       "year": "2026",
       "aspect": "9:16",
-      "role": "Editing · Compositing · Motion · Sound",
-      "tools": "After Effects · DaVinci Resolve · Veo",
-      "breakdown": "9:16 paid-social spec pairing AI-generated midday sunlight atmosphere with masked product compositing and Liquid Glass motion graphics.",
-      "thumbnailUrl": "",
-      "embedUrl": "https://player.vimeo.com/video/1218836567"
+      "role": "Cinematography · Editing · Color",
+      "tools": "Sony a7S III · DaVinci Resolve · Premiere Pro",
+      "breakdown": "Commercial brand spot filmed on S-Log3 and finished with crisp pacing and sound design.",
+      "thumbnailUrl": "./thumbnails/attention.jpg",
+      "embedUrl": "https://player.vimeo.com/video/1225003336"
     },
     {
       "id": "eskandarani",
@@ -29,18 +29,18 @@
       "embedUrl": "https://www.youtube.com/embed/xqTtYrGDSag"
     },
     {
-      "id": "attention",
+      "id": "vaseline",
       "index": "03",
-      "title": "Attention",
-      "client": "Attention",
-      "category": "commercial",
+      "title": "Vaseline Gluta-Hya SPF 50",
+      "client": "Vaseline (UAE)",
+      "category": "ai",
       "year": "2026",
       "aspect": "9:16",
-      "role": "Cinematography · Editing · Color",
-      "tools": "Sony a7S III · DaVinci Resolve · Premiere Pro",
-      "breakdown": "Commercial brand spot filmed on S-Log3 and finished with crisp pacing and sound design.",
-      "thumbnailUrl": "./thumbnails/attention.jpg",
-      "embedUrl": "https://player.vimeo.com/video/1225003336"
+      "role": "Editing · Compositing · Motion · Sound",
+      "tools": "After Effects · DaVinci Resolve · Veo",
+      "breakdown": "9:16 paid-social spec pairing AI-generated midday sunlight atmosphere with masked product compositing and Liquid Glass motion graphics.",
+      "thumbnailUrl": "",
+      "embedUrl": "https://player.vimeo.com/video/1218836567"
     },
     {
       "id": "buckets",
@@ -98,5 +98,11 @@
       "thumbnailUrl": "",
       "embedUrl": ""
     }
+  ],
+  "sections": [
+    "hero",
+    "work",
+    "about",
+    "contact"
   ]
 }
