@@ -117,7 +117,7 @@ export async function onRequest({request,env}){
   const base=await snapshot(branch)
   if(action==='publish'&&base.head!==proof.head)fail(409,'Branch changed. Review again.')
   const old=JSON.parse(dec.decode(bytes((await git('blobs/'+base.files.get('projects.json'))).content)))
-  const items=[],seen=new Set()
+  const warnings=[],items=[],seen=new Set()
   for(const {path,content} of assets){
    if(!covers.has(path)||seen.has(path)||!/^thumbnails\/[\w-]+-[a-f0-9]{24}\.webp$/.test(path)||typeof content!=='string'||!/^UklGR[A-Za-z0-9+/]+=*$/.test(content)||atob(content.slice(0,16)).slice(8,12)!=='WEBP')fail(400,'Invalid WebP cover.')
    seen.add(path)
@@ -128,11 +128,15 @@ export async function onRequest({request,env}){
    if(base.files.has(path)||seen.has(path))continue
    other??=await snapshot(branch==='main'?preview:'main')
    const sha=other.files.get(path)
+   if(!sha&&gallery.projects.filter(p=>p.thumbnailUrl==='./'+path).every(p=>old.projects.some(q=>q.id===p.id&&q.thumbnailUrl===p.thumbnailUrl))){
+    warnings.push('Existing cover missing • '+path+' • choose a new image in the editor.')
+    continue
+   }
    if(!sha)fail(400,'Choose a replacement for missing cover '+path)
    items.push({path,sha})
   }
   const manifest=await digest(JSON.stringify(items.map(({path,sha})=>[path,sha])))
-  if(action==='review')return reply({old,head:base.head,assets:items.map(({path})=>({path})),ticket:await seal('review',{sid:session.sid,fingerprint,head:base.head,manifest},600)})
+  if(action==='review')return reply({old,warnings,head:base.head,assets:items.map(({path})=>({path})),ticket:await seal('review',{sid:session.sid,fingerprint,head:base.head,manifest},600)})
   if(manifest!==proof.manifest)fail(409,'A cover changed. Review again.')
   const tree=[{path:'projects.json',type:'blob',mode:'100644',content:json}]
   for(const item of items){
