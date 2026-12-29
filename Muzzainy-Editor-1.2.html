@@ -75,8 +75,9 @@ input[type=range]{accent-color:var(--lime);padding:0}#status,#notice{color:var(-
 <div id=pubSetup>
 <nav><button id=toPreview aria-pressed=true>Publish to Preview</button><button id=toLive aria-pressed=false>Publish to Live</button></nav>
 <p id=destination></p>
-<label>GitHub token<input type=password autocomplete=off autocapitalize=off spellcheck=false id=pubKey placeholder="Fine-grained token for this repository"></label>
-<div class=hint>Use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a> with Contents read and write for this repository. It goes only to GitHub and is cleared when you close this window. Your local videos stay on this device.</div>
+<div id=identity role=status>Checking GitHub…</div>
+<nav><button id=signIn hidden>Sign in with GitHub ↗</button><button id=signOut hidden>Sign out</button></nav>
+<div class=hint>Sign in once in this browser. Only gallery data and covers are published. Local videos stay on this device.</div>
 <nav><button id=pubCheck class=primary>Review changes →</button></nav>
 </div>
 <div id=pubReview hidden>
@@ -291,6 +292,13 @@ async function init(){
  if(saved)({data,current}=saved)
  }catch{$('#state').textContent='Session only • export ZIP'}
  render();$('main').inert=false;$('#publish').disabled=false
+ const auth=new URLSearchParams(location.search).get('auth')
+ if(auth){
+ history.replaceState(null,'',location.pathname)
+ $('#publish').click()
+ if(auth!=='connected')message('GitHub sign-in was cancelled or expired.',true)
+ return
+ }
  if(!all().some(p=>!p.thumbnailUrl&&p.embedUrl))return
  batch()
 }
@@ -525,7 +533,7 @@ $('#export').onclick=()=>{try{download(packageDraft(data),'Muzzainy-gallery-draf
 // Publish gallery data and generated WebPs only. Never merge the editor branch.
 const repoName='alihisham91-hub/Video-Editor-portfolio'
 const previewBranch='studio-thumbnails-12'
-const pub=$('#publishPanel'),keyBox=$('#pubKey'),confirmBox=$('#confirmLive'),send=$('#pubCommit')
+const pub=$('#publishPanel'),confirmBox=$('#confirmLive'),send=$('#pubCommit')
 let destination=previewBranch,review=null,working=false
 function message(t,error=false){
  $('#pubStatus').textContent=t
@@ -550,36 +558,50 @@ function pending(v){
  for(let el of pub.querySelectorAll('button,input'))el.disabled=v
  send.disabled=v||!allowed()
 }
-async function github(path,method='GET',body){
- const token=keyBox.value.trim()
- if(!token)throw Error('Enter a GitHub token to review this branch.')
- let res
+const studioOrigin='https://studio-thumbnails-12.muzzainyfilms.pages.dev'
+function connection(connected){
+ $('#identity').textContent=connected?'Connected • alihisham91-hub':'Sign in to review and publish.'
+ $('#signIn').hidden=connected;$('#signOut').hidden=!connected;$('#pubCheck').hidden=!connected
+}
+async function studio(action,body={}){
+ const res=await fetch('/api/studio?action='+action,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+ headers:{'Content-Type':'application/json','X-Studio':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)})
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Studio API unavailable. Check the Cloudflare preview deployment.')
+ const result=await res.json()
+ if(res.status===401)connection(false)
+ if(!res.ok)throw Error(result.error||'Check the branch before retrying.')
+ return result
+}
+async function checkLogin(){
+ pending(true);connection(false)
  try{
- res=await fetch('https://api.github.com/repos/'+repoName+'/git/'+path,{
- method,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',
- headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},
- body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(45000)})
- }catch{throw Error('GitHub did not respond. Check the branch on GitHub before retrying.')}
- if(!res.ok){
- const help={401:'Check the token and its expiration.',403:'Select this repository under the correct owner, with Contents read and write. Check branch protections and rate limits.',404:'Check repository access and the destination branch.',409:'The branch changed. Review it again.',422:'GitHub rejected the update. Review the latest branch and its rules.'}
- throw Error('GitHub '+res.status+' • '+(help[res.status]||'Check the branch and try again.'))
+ if(location.origin!==studioOrigin){
+ const a=make('a');a.href=studioOrigin+'/Muzzainy-Editor-1.2.html'
+ a.textContent='Open the hosted preview editor ↗';a.target='_blank';a.rel='noopener'
+ $('#identity').replaceChildren(a);$('#signIn').hidden=true
+ message('Sign-in runs on the hosted preview. Local drafts stay in this browser on their original site.');return
  }
- return res.json()
+ connection((await studio('status')).connected)
+ }catch(e){message(e.message,true)}finally{pending(false)}
 }
-async function headOf(branch){
- if(branch!=='main'&&branch!==previewBranch)throw Error('Invalid destination.')
- return (await github('ref/heads/'+branch)).object.sha
+$('#signIn').onclick=async()=>{
+ pending(true)
+ try{
+ const {url}=await studio('login')
+ if(!url.startsWith('https://github.com/login/oauth/authorize?'))throw Error('Invalid authorization address.')
+ if(!db)throw Error('Local saving is disabled. Export the draft and enable site storage before signing in.')
+ await new Promise((resolve,reject)=>{
+ const t=db.transaction('draft','readwrite');t.oncomplete=resolve;t.onabort=()=>reject(Error('Save failed. Export this draft first.'))
+ t.objectStore('draft').put(snapshot(),'v12')
+ })
+ location.assign(url)
+ }catch(e){message(e.message,true);pending(false)}
 }
-async function readBranch(branch){
- const head=await headOf(branch)
- const tree=(await github('commits/'+head)).tree.sha
- const files=await github('trees/'+tree+'?recursive=1')
- if(files.truncated)throw Error('Incomplete repository listing. Use ZIP export.')
- return {branch,head,tree,files:new Map(files.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]))}
+$('#signOut').onclick=async()=>{
+ pending(true)
+ try{await studio('logout');connection(false);choiceAfterLogout()}catch(e){message(e.message,true)}finally{pending(false)}
 }
-function fromBase64(s){
- return new TextDecoder().decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0)))
-}
+function choiceAfterLogout(){review=null;confirmBox.value='';message('Signed out on this browser.')}
 function checkDraft(copy){
  if(!copy.projects.length||!Array.isArray(copy.sections))throw Error('Incomplete gallery.')
  const ids=new Set()
@@ -620,25 +642,9 @@ async function prepare(branch){
  }
  json=JSON.stringify(copy,null,2)
  checkDraft(copy)
- const base=await readBranch(branch)
- const oldSha=base.files.get('projects.json')
- if(!oldSha)throw Error('Destination is missing projects.json. Review the repository first.')
- const old=JSON.parse(fromBase64((await github('blobs/'+oldSha)).content))
- const assets=entries.filter(([path])=>!base.files.has(path)).map(([path,bytes])=>({path,bytes}))
- let other,warnings=[]
- for(let p of copy.projects){
- if(!p.thumbnailUrl?.startsWith('./thumbnails/'))continue
- let path=p.thumbnailUrl.slice(2)
- if(assets.some(a=>a.path===path)||base.files.has(path))continue
- if(old.projects.some(before=>before.id===p.id&&before.thumbnailUrl===p.thumbnailUrl)){
- warnings.push('Existing cover missing • '+p.title+' ('+path+')');continue
- }
- other??=await readBranch(branch==='main'?previewBranch:'main')
- const sha=other.files.get(path)
- if(!sha)throw Error('Cover file missing for '+p.title+'. Choose a replacement before publishing.')
- assets.push({path,sha})
- }
- return {...base,raw,json,assets,description:[...warnings,summary(old,copy,assets)].join('\n'),unchanged:!assets.length&&JSON.stringify(old)===JSON.stringify(copy)}
+ const payload={branch,json,assets:entries.map(([path,bytes])=>({path,content:encodeBytes(bytes)}))}
+ const {old,assets,head,ticket}=await studio('review',payload)
+ return {branch,head,raw,payload,ticket,description:summary(old,copy,assets),unchanged:!assets.length&&JSON.stringify(old)===JSON.stringify(copy)}
 }
 function encodeBytes(bytes){
  let s=''
@@ -647,30 +653,16 @@ function encodeBytes(bytes){
 }
 async function publishReviewed(plan){
  if(!plan||plan!==review||!allowed()||plan.raw!==JSON.stringify(data))throw Error('Review the current draft before publishing.')
- const {branch,head,tree,assets,json}=plan
- if(await headOf(branch)!==head)throw Error('The branch has changed. Review the new changes before publishing.')
- const items=[{path:'projects.json',type:'blob',mode:'100644',content:json}]
- for(const asset of assets){
- message('Preparing cover '+items.length+' of '+assets.length+'…')
- const sha=asset.sha||(await github('blobs','POST',{encoding:'base64',content:encodeBytes(asset.bytes)})).sha
- items.push({path:asset.path,type:'blob',mode:'100644',sha})
- }
- message('Preparing commit…')
- const next=await github('trees','POST',{base_tree:tree,tree:items})
- if(next.sha===tree)return null
- const commit=await github('commits','POST',{message:'Update portfolio gallery and covers ('+(branch==='main'?'live':'preview')+')',parents:[head],tree:next.sha})
- if(!allowed()||plan!==review||plan.raw!==JSON.stringify(data)||await headOf(branch)!==head)throw Error('The draft or branch changed. Review again.')
- const result=await github('refs/heads/'+branch,'PATCH',{sha:commit.sha,force:false})
- if(result.object.sha!==commit.sha)throw Error('Check the branch on GitHub before retrying.')
- return commit.sha
+ const result=await studio('publish',{...plan.payload,ticket:plan.ticket,confirmation:plan.branch==='main'?confirmBox.value:''})
+ return result.sha
 }
 
 $('#publish').onclick=()=>{
  if(busy)return
- choice(false);keyBox.value='';pub.showModal()
+ choice(false);pub.showModal();checkLogin()
 }
 pub.oncancel=e=>{if(working)e.preventDefault()}
-pub.onclose=()=>{keyBox.value='';confirmBox.value='';review=null;send.disabled=true}
+pub.onclose=()=>{confirmBox.value='';review=null;send.disabled=true}
 $('#pubClose').onclick=()=>{if(!working)pub.close()}
 $('#toPreview').onclick=()=>choice(false)
 $('#toLive').onclick=()=>choice(true)
@@ -698,7 +690,7 @@ send.onclick=async()=>{
  pending(true);message('Checking '+plan.branch+'…')
  try{
  const sha=await publishReviewed(plan)
- keyBox.value='';$('#pubReview').hidden=true;$('#pubSetup').hidden=true
+ $('#pubReview').hidden=true;$('#pubSetup').hidden=true
  if(sha){
  $('#pubResult').href='https://github.com/'+repoName+'/commit/'+sha
  $('#pubResult').hidden=false
