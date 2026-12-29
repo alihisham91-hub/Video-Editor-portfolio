@@ -643,8 +643,8 @@ async function prepare(branch){
  json=JSON.stringify(copy,null,2)
  checkDraft(copy)
  const payload={branch,json,assets:entries.map(([path,bytes])=>({path,content:encodeBytes(bytes)}))}
- const {old,assets,head,ticket}=await studio('review',payload)
- return {branch,head,raw,payload,ticket,description:summary(old,copy,assets),unchanged:!assets.length&&JSON.stringify(old)===JSON.stringify(copy)}
+ const {old,assets,head,ticket,warnings=[]}=await studio('review',payload)
+ return {branch,head,raw,payload,ticket,description:[...warnings,summary(old,copy,assets)].join("\n"),unchanged:!assets.length&&JSON.stringify(old)===JSON.stringify(copy)}
 }
 function encodeBytes(bytes){
  let s=''
