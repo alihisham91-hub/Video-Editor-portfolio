@@ -112,6 +112,21 @@
       background-size: 3px 3px;
     }
 
+    /* Silent preview: sits over the cover, invisible until the video really plays */
+    .preview {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      max-width: none;
+      transform: translate(-50%, -50%);
+      border: 0;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .preview.playing { opacity: 1; }
+
     /* Player takes the video's own shape and never outgrows the screen */
     #modalPlayer {
       aspect-ratio: var(--ratio, 16 / 9);
@@ -750,7 +765,7 @@
 
         return `
           <article style="--placement:${activeFilter==='All'? ((p.start||'auto')+' / span '+p.width) : ('auto / span '+(p.aspect==='9:16'?4:8))}" onclick="openCaseModal('${p.id}')" class="gallery-card group cursor-pointer ${spanClass}">
-            <div class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
+            <div data-preview="${p.id}" class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
               ${bgContent}
               ${p.embedUrl ? PLAY_ICON : ""}
             </div>
@@ -771,6 +786,8 @@
           </article>
         `;
       }).join("");
+
+      watchPreviews();
     }
 
     // ---------------------------------------------------------
@@ -809,6 +826,7 @@
       if (!SHOWREEL || frame.dataset.playing) return;
 
       setRatio(frame, SHOWREEL.aspect);
+      frame.dataset.preview = SHOWREEL.id;
       const label = I18N[currentLang].reelPlayLabel;
       frame.innerHTML = `
         <button type="button" onclick="playShowreel()" class="group block w-full h-full text-start">
@@ -819,12 +837,115 @@
           </span>
         </button>`;
       document.getElementById("showreel").classList.remove("hidden");
+      watchPreviews();
+    }
+
+    // ---------------------------------------------------------
+    // SILENT PREVIEWS (made from each project's own video link)
+    // Showreel: loops while on screen. Projects: on hover, or on touch
+    // screens while scrolled into view. Until the player reports that time is
+    // moving, the cover stays, so a blocked or failed video changes nothing.
+    // ---------------------------------------------------------
+    const CAN_HOVER = matchMedia("(hover: hover)").matches;
+    const PREVIEWS_ON = !matchMedia("(prefers-reduced-motion: reduce)").matches
+      && !(navigator.connection && navigator.connection.saveData);
+
+    function previewUrl(url) {
+      const vimeo = url.match(/^https:\/\/player\.vimeo\.com\/video\/\d+/);
+      const youtube = url.match(/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/);
+      if (vimeo) {
+        const query = new URLSearchParams(url.split("?")[1] || ""); // keeps ?h= on unlisted videos
+        Object.entries({ background: 1, autoplay: 1, muted: 1, loop: 1, autopause: 0, controls: 0, dnt: 1 })
+          .forEach(([key, value]) => query.set(key, value));
+        return `${vimeo[0]}?${query}`;
+      }
+      if (youtube) return `${youtube[0]}?autoplay=1&mute=1&controls=0&loop=1&playlist=${youtube[1]}&playsinline=1&disablekb=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      return "";
+    }
+
+    function startPreview(frame) {
+      const p = [SHOWREEL, ...PROJECTS_DATA].find(item => item && item.id === frame.dataset.preview);
+      const cover = frame.querySelector("img");
+      if (!p || !cover || frame.querySelector(".preview")) return;
+
+      const isFile = /\.(mp4|webm)$/.test(p.embedUrl);
+      const src = isFile ? p.embedUrl : previewUrl(p.embedUrl);
+      if (!src) return;
+
+      const el = document.createElement(isFile ? "video" : "iframe");
+      el.className = "preview";
+      el.tabIndex = -1;
+      el.setAttribute("aria-hidden", "true");
+
+      // Fill the frame without black bars, whatever the video's shape
+      const [w, h] = p.aspect.split(":").map(Number);
+      el.style.aspectRatio = `${w} / ${h}`;
+      el.style[w / h < frame.clientWidth / frame.clientHeight ? "width" : "height"] = "101%";
+
+      if (isFile) {
+        Object.assign(el, { muted: true, loop: true, autoplay: true, playsInline: true });
+        el.addEventListener("playing", () => el.classList.add("playing"));
+      } else {
+        el.allow = "autoplay";
+        el.addEventListener("load", () => askForProgress(el));
+      }
+      el.src = src;
+      cover.after(el);
+    }
+
+    function stopPreview(frame) {
+      frame.querySelector(".preview")?.remove();
+    }
+
+    function stopAllPreviews() {
+      document.querySelectorAll("[data-preview]").forEach(stopPreview);
+    }
+
+    function askForProgress(iframe) {
+      const origin = new URL(iframe.src).origin;
+      const request = origin.includes("vimeo")
+        ? { method: "addEventListener", value: "timeupdate" }
+        : { event: "listening", id: 1, channel: "widget" };
+      iframe.contentWindow?.postMessage(JSON.stringify(request), origin);
+    }
+
+    window.addEventListener("message", e => {
+      if (!/^https:\/\/(player\.vimeo\.com|www\.youtube(-nocookie)?\.com)$/.test(e.origin)) return;
+      const el = [...document.querySelectorAll("iframe.preview")].find(f => f.contentWindow === e.source);
+      if (!el) return;
+      let msg = e.data;
+      try { if (typeof msg === "string") msg = JSON.parse(msg); } catch { return; }
+      if (msg?.event === "ready") askForProgress(el);
+      const seconds = msg?.data?.seconds ?? msg?.info?.currentTime ?? 0;
+      if (seconds > 0) el.classList.add("playing");
+    });
+
+    const previewObserver = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+      const busy = document.body.style.overflow === "hidden"; // a project or the form is open
+      if (isIntersecting && !busy) startPreview(target); else stopPreview(target);
+    }), { threshold: 0.6 });
+
+    function watchPreviews() {
+      previewObserver.disconnect();
+      if (!PREVIEWS_ON) return;
+      document.querySelectorAll("[data-preview]").forEach(frame => {
+        if (!CAN_HOVER || frame.id === "showreelFrame") {
+          previewObserver.observe(frame);
+          return;
+        }
+        const card = frame.closest(".gallery-card");
+        let timer;
+        card.onmouseenter = () => { timer = setTimeout(() => startPreview(frame), 120); };
+        card.onmouseleave = () => { clearTimeout(timer); stopPreview(frame); };
+      });
     }
 
     function playShowreel() {
       const frame = document.getElementById("showreelFrame");
       const url = SHOWREEL.embedUrl;
       frame.dataset.playing = "1";
+      delete frame.dataset.preview;
+      watchPreviews();
       frame.innerHTML = /\.(mp4|webm)$/.test(url)
         ? `<video src="${url}" class="w-full h-full bg-black" controls autoplay playsinline></video>`
         : `<iframe src="${url}${url.includes("?") ? "&" : "?"}autoplay=1" title="Showreel" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
@@ -863,6 +984,7 @@
         `;
       }
 
+      stopAllPreviews();
       document.getElementById("caseModal").classList.add("open");
       document.body.style.overflow = "hidden";
     }
@@ -872,6 +994,7 @@
       modal.classList.remove("open");
       document.getElementById("modalPlayer").innerHTML = "";
       document.body.style.overflow = "";
+      watchPreviews();
     }
 
     // ---------------------------------------------------------
@@ -883,6 +1006,7 @@
       drawer.classList.toggle("hidden", !isHidden);
       drawer.classList.toggle("flex", isHidden);
       document.body.style.overflow = isHidden ? "hidden" : "";
+      if (isHidden) stopAllPreviews(); else watchPreviews();
     }
 
     // The site has no server, so the brief is handed to the visitor's own
