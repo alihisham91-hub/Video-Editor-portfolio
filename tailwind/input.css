@@ -1,0 +1,5 @@
+/* Rebuild assets/tailwind.css after changing classes in index.html. From the repo root:
+   npx tailwindcss@3 -c tailwind/tailwind.config.js -i tailwind/input.css -o assets/tailwind.css --minify */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
