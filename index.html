@@ -541,7 +541,7 @@
     // Optional after the link, split by "|": a name, a shape such as 16:9, a cover image.
     // It stays plain text because the editor's publisher refuses lists inside a project.
     function parseReels(p, aspect) {
-      const main = { url: (p.embedUrl || "").trim(), name: "", aspect, cover: (p.thumbnailUrl || "").trim() };
+      const main = { url: (p.embedUrl || "").trim(), name: p.reelName || "", aspect, cover: (p.thumbnailUrl || "").trim() };
       const more = String(p.reels || "").split("\n").map(line => {
         const [url, ...extras] = line.split("|").map(part => part.trim());
         const reel = { url: toEmbed(url), name: "", aspect, cover: "" };
