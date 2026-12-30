@@ -34,7 +34,7 @@
       --bg: #050505;
       --surface: #0D0D0F;
       --bone: #F4F2EE;
-      --muted: #888682;
+      --muted: #A8A5A0;
       --hairline: rgba(255, 255, 255, 0.08);
     }
 
@@ -112,6 +112,11 @@
       background-size: 3px 3px;
     }
 
+    /* Visible keyboard focus; a focused project outlines its whole card */
+    :focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+    .card-open:focus-visible { outline: none; }
+    .gallery-card:has(.card-open:focus-visible) { outline: 2px solid var(--bone); outline-offset: 8px; }
+
     /* Silent preview: sits over the cover, invisible until the video really plays */
     .preview {
       position: absolute;
@@ -173,7 +178,7 @@
       transition: border-color 0.25s ease;
     }
     .minimal-input::placeholder {
-      color: #5c5a57;
+      color: #8A8782;
     }
     .minimal-input:focus {
       border-bottom-color: var(--bone);
@@ -242,10 +247,10 @@
       ALEXANDRIA, EG — WORLDWIDE REMOTE
     </div>
     <h1 class="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-[-0.03em] leading-[1.04] text-bone mb-5" data-i18n="heroHeadline">
-      Ali Hisham — Cinematography, Editing &amp; Motion.
+      I shoot and edit ads for food, fashion and product brands.
     </h1>
     <p class="text-base sm:text-lg text-muted font-normal max-w-2xl leading-relaxed" data-i18n="heroSubtitle">
-      Commercial ads, performance creative, and long-form storytelling.
+      Ali Hisham — cinematography, editing &amp; motion for commercials, performance creative and long-form storytelling.
     </p>
   </div>
 
@@ -369,7 +374,7 @@
   <!-- =========================================================
        CASE STUDY LIGHTBOX MODAL
   ========================================================== -->
-  <div id="caseModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
+  <div id="caseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-[90] hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
     <div id="modalPanel" class="relative w-full max-w-5xl bg-charcoal hairline-all my-auto">
       <!-- Top Bar -->
       <div class="flex items-center justify-between px-5 sm:px-7 py-4 hairline-b font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
@@ -418,25 +423,25 @@
   <!-- =========================================================
        MINIMAL INQUIRY DRAWER
   ========================================================== -->
-  <div id="inquiryDrawer" class="fixed inset-0 z-[95] hidden justify-end bg-obsidian/80 backdrop-blur-sm">
+  <div id="inquiryDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" class="fixed inset-0 z-[95] hidden justify-end bg-obsidian/80 backdrop-blur-sm">
     <div class="w-full max-w-md h-full bg-charcoal hairline-all p-7 sm:p-10 flex flex-col justify-between overflow-y-auto">
       <div>
         <div class="flex items-center justify-between mb-10 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-          <span data-i18n="drawerTitle">PROJECT INQUIRY</span>
+          <span id="drawerTitle" data-i18n="drawerTitle">PROJECT INQUIRY</span>
           <button onclick="toggleInquiryDrawer()" class="text-bone hover:opacity-65 transition" data-i18n="modalClose">Close [ESC]</button>
         </div>
 
         <form id="briefForm" onsubmit="submitBrief(event)" class="space-y-6">
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" for="briefName" data-i18n="formName">Name</label>
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefName" data-i18n="formName">Name</label>
             <input required id="briefName" name="name" autocomplete="name" type="text" class="minimal-input" data-i18n-placeholder="phName" placeholder="Your name or agency" />
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" for="briefEmail" data-i18n="formEmail">Email</label>
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefEmail" data-i18n="formEmail">Email</label>
             <input required id="briefEmail" name="email" autocomplete="email" dir="ltr" type="email" class="minimal-input" data-i18n-placeholder="phEmail" placeholder="you@company.com" />
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" for="briefType" data-i18n="formProject">Project Type</label>
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefType" data-i18n="formProject">Project Type</label>
             <select id="briefType" name="type" class="minimal-input bg-charcoal">
               <option data-i18n="typeCommercial">Commercial Ad</option>
               <option data-i18n="typeAi">AI &amp; Hybrid Creative</option>
@@ -445,7 +450,7 @@
             </select>
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" for="briefNotes" data-i18n="formNotes">Brief &amp; Timeline</label>
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefNotes" data-i18n="formNotes">Brief &amp; Timeline</label>
             <textarea required id="briefNotes" name="notes" rows="4" class="minimal-input resize-none" data-i18n-placeholder="phNotes" placeholder="Deliverables, target deadline, references..."></textarea>
           </div>
 
@@ -565,8 +570,8 @@
         navAbout: "About",
         navContact: "Contact",
         heroEyebrow: "ALEXANDRIA, EG — WORLDWIDE REMOTE",
-        heroHeadline: "Ali Hisham — Cinematography, Editing & Motion.",
-        heroSubtitle: "Commercial ads, performance creative, and long-form storytelling.",
+        heroHeadline: "I shoot and edit ads for food, fashion and product brands.",
+        heroSubtitle: "Ali Hisham — cinematography, editing & motion for commercials, performance creative and long-form storytelling.",
         reelMetaLeft: "00 / SHOWREEL",
         reelPlayLabel: "Play Showreel",
         workEyebrow: "SELECTED ARCHIVE",
@@ -625,8 +630,8 @@
         navAbout: "عني",
         navContact: "تواصل",
         heroEyebrow: "الإسكندرية، مصر — متاح للعمل عن بُعد",
-        heroHeadline: "علي هشام — تصوير سينمائي، مونتاج وموشن.",
-        heroSubtitle: "إعلانات تجارية، محتوى أداء عالٍ، وسرد قصصي طويل.",
+        heroHeadline: "أصوّر إعلانات لعلامات الطعام والأزياء والمنتجات، وأتولى مونتاجها.",
+        heroSubtitle: "علي هشام — تصوير سينمائي ومونتاج وموشن للإعلانات التجارية ومحتوى الأداء والسرد القصصي الطويل.",
         reelMetaLeft: "00 / الشوريل",
         reelPlayLabel: "تشغيل الشوريل",
         workEyebrow: "أرشيف مختار",
@@ -756,11 +761,11 @@
         const bgContent = p.thumbnailUrl
           ? `<img style="object-position:${p.x}% ${p.y}%" src="${p.thumbnailUrl}" alt="${p.title.replaceAll('&','&amp;').replaceAll('"','&quot;')}" class="card-visual w-full h-full object-cover" />`
           : `<div class="card-visual w-full h-full flex flex-col justify-between p-6" style="background:${p.tone};">
-               <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/40">${p.index} / ${p.category}</div>
+               <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-bone/40">${p.index} / ${p.category}</div>
                <div class="self-center w-12 h-12 rounded-full border border-bone/20 flex items-center justify-center text-bone/70 opacity-0 group-hover:opacity-100 transition duration-300">
                  <svg class="w-4 h-4 fill-current translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                </div>
-               <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/35">${p.format} &middot; ${p.year}</div>
+               <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-bone/35">${p.format} &middot; ${p.year}</div>
              </div>`;
 
         return `
@@ -772,14 +777,14 @@
 
             <div class="flex items-start justify-between gap-4">
               <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1">
+                <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-muted mb-1">
                   ${p.index} / ${categoryLabel(p.category)} &middot; ${p.format} &middot; ${p.year}
                 </div>
                 <h3 class="text-base sm:text-lg font-medium text-bone tracking-[-0.01em] group-hover:opacity-75 transition">
-                  ${tr(p.title)}
+                  <button type="button" class="card-open text-start">${tr(p.title)}</button>
                 </h3>
               </div>
-              <div class="hidden sm:block font-mono text-[10px] uppercase tracking-[0.14em] text-muted text-end max-w-[190px] leading-relaxed">
+              <div class="hidden sm:block font-mono text-[11px] uppercase tracking-[0.06em] text-muted text-end max-w-[190px] leading-relaxed">
                 ${tr(p.role)}
               </div>
             </div>
@@ -954,6 +959,17 @@
     // ---------------------------------------------------------
     // 7. CASE STUDY MODAL
     // ---------------------------------------------------------
+    // While a dialog is open the page behind it can't be tabbed into; closing
+    // it puts focus back on whatever opened it
+    let dialogOpener = null;
+
+    function lockPage(dialog) {
+      if (dialog) dialogOpener = document.activeElement;
+      document.querySelectorAll("body > header, body > main").forEach(el => { el.inert = !!dialog; });
+      if (dialog) dialog.querySelector("button").focus({ preventScroll: true });
+      else { dialogOpener?.focus({ preventScroll: true }); dialogOpener = null; }
+    }
+
     function openCaseModal(id) {
       const p = PROJECTS_DATA.find(item => item.id === id);
       if (!p) return;
@@ -987,13 +1003,16 @@
       stopAllPreviews();
       document.getElementById("caseModal").classList.add("open");
       document.body.style.overflow = "hidden";
+      lockPage(document.getElementById("caseModal"));
     }
 
     function closeCaseModal() {
       const modal = document.getElementById("caseModal");
+      if (!modal.classList.contains("open")) return;
       modal.classList.remove("open");
       document.getElementById("modalPlayer").innerHTML = "";
       document.body.style.overflow = "";
+      lockPage(null);
       watchPreviews();
     }
 
@@ -1006,6 +1025,7 @@
       drawer.classList.toggle("hidden", !isHidden);
       drawer.classList.toggle("flex", isHidden);
       document.body.style.overflow = isHidden ? "hidden" : "";
+      lockPage(isHidden ? drawer : null);
       if (isHidden) stopAllPreviews(); else watchPreviews();
     }
 

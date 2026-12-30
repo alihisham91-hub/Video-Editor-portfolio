@@ -7,7 +7,7 @@ module.exports = {
         obsidian: '#050505',
         charcoal: '#0D0D0F',
         bone: '#F4F2EE',
-        muted: '#888682',
+        muted: '#A8A5A0',
         hairline: 'rgba(255, 255, 255, 0.08)',
       },
       fontFamily: {
