@@ -44,7 +44,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Keep text hidden for the moment it takes to load edited wording, so old text never flashes -->
+  <script>
+    document.documentElement.classList.add("loading");
+    setTimeout(() => document.documentElement.classList.remove("loading"), 1500);
+  </script>
+  <link rel="preload" href="./projects.json" as="fetch" crossorigin="anonymous" />
+
   <style>
+    .loading main [data-i18n], .loading #contactEmailDisplay { opacity: 0; }
     :root {
       --bg: #050505;
       --surface: #0D0D0F;
@@ -340,19 +348,19 @@
           <div class="divide-y divide-white/[0.08] hairline-t hairline-b">
             <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capEdit">Editing &amp; Storytelling</span>
-              <span class="font-mono text-xs text-muted">Premiere Pro &middot; DaVinci Resolve</span>
+              <span class="font-mono text-xs text-muted" data-i18n="capEditTools">Premiere Pro &middot; DaVinci Resolve</span>
             </div>
             <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capColor">Color Grading &amp; Finishing</span>
-              <span class="font-mono text-xs text-muted">DaVinci Resolve &middot; Dehancer &middot; Sony a7S III</span>
+              <span class="font-mono text-xs text-muted" data-i18n="capColorTools">DaVinci Resolve &middot; Dehancer &middot; Sony a7S III</span>
             </div>
             <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capMotion">Motion Design &amp; Compositing</span>
-              <span class="font-mono text-xs text-muted">After Effects &middot; .mogrt Systems</span>
+              <span class="font-mono text-xs text-muted" data-i18n="capMotionTools">After Effects &middot; .mogrt Systems</span>
             </div>
             <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capAi">AI-Hybrid Creative Workflows</span>
-              <span class="font-mono text-xs text-muted">Veo &middot; ElevenLabs &middot; HeyGen</span>
+              <span class="font-mono text-xs text-muted" data-i18n="capAiTools">Veo &middot; ElevenLabs &middot; HeyGen</span>
             </div>
           </div>
         </div>
@@ -370,7 +378,7 @@
             INQUIRIES &amp; BOOKINGS
           </div>
           <button onclick="copyEmail()" class="group text-left break-all text-2xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] text-bone hover:opacity-75 transition flex flex-wrap items-center gap-4">
-            <span id="contactEmailDisplay">hello@alihisham.com</span>
+            <span id="contactEmailDisplay">alihisham91@gmail.com</span>
             <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted border border-white/15 px-2.5 py-1 group-hover:border-bone group-hover:text-bone transition" data-i18n="copyBtn">
               Copy
             </span>
@@ -390,6 +398,7 @@
         <div class="flex flex-wrap items-center gap-6">
           <a id="linkLinkedin" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">LinkedIn</a>
           <a id="linkVimeo" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">Vimeo</a>
+          <a id="linkInstagram" href="#" target="_blank" rel="noopener" class="hidden hover:text-bone transition">Instagram</a>
           <a id="linkWhatsapp" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">WhatsApp</a>
         </div>
         <div data-i18n="copyright">&copy; 2026 ALI HISHAM / MUZZAINY FILMS &mdash; ALEXANDRIA, EG</div>
@@ -517,18 +526,156 @@
   <!-- =========================================================
        CONFIGURATION & APPLICATION LOGIC
   ========================================================== -->
+  <!-- Default wording and contact links. Change them in the editor (Website text). -->
+  <script type="application/json" id="siteText">
+{
+  "contact": {
+    "email": "alihisham91@gmail.com",
+    "whatsapp": "201099249977",
+    "linkedin": "https://www.linkedin.com/in/muzzainy/",
+    "vimeo": "https://vimeo.com/muzzainy",
+    "instagram": ""
+  },
+  "en": {
+    "brandWordmark": "ALI HISHAM",
+    "navWork": "Work",
+    "navAbout": "About",
+    "navContact": "Contact",
+    "heroEyebrow": "ALEXANDRIA, EG — WORLDWIDE REMOTE",
+    "heroHeadline": "I shoot and edit ads for food, fashion and product brands.",
+    "heroSubtitle": "Ali Hisham — cinematography, editing & motion for commercials, performance creative and long-form storytelling.",
+    "heroCta": "Start a project",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "reelPlayLabel": "Play Showreel",
+    "workEyebrow": "SELECTED ARCHIVE",
+    "workHeading": "Selected Work",
+    "aboutEyebrow": "01 / PROFILE",
+    "aboutStatement": "Based in Alexandria, Egypt. Working with brands and agencies worldwide.",
+    "aboutBio": "Video editor, cinematographer, and motion designer focused on commercial pacing, color grading in DaVinci Resolve and Dehancer, tactile sound design, and practical AI-hybrid production workflows built for modern retention.",
+    "capabilitiesEyebrow": "02 / CAPABILITIES & PIPELINE",
+    "capEdit": "Editing & Storytelling",
+    "capColor": "Color Grading & Finishing",
+    "capMotion": "Motion Design & Compositing",
+    "capAi": "AI-Hybrid Creative Workflows",
+    "contactEyebrow": "INQUIRIES & BOOKINGS",
+    "copyBtn": "Copy",
+    "openInquiryBtn": "Send a Brief →",
+    "modalClose": "Close [ESC]",
+    "specRole": "Role",
+    "specTools": "Tools",
+    "specFormat": "Format",
+    "specYear": "Year",
+    "drawerTitle": "PROJECT INQUIRY",
+    "formName": "Name",
+    "formEmail": "Email",
+    "formProject": "Project Type",
+    "formNotes": "Brief & Timeline",
+    "formSendWhatsapp": "Send on WhatsApp",
+    "formSendEmail": "Send by Email",
+    "statusWhatsapp": "Your brief is ready in WhatsApp. Press send there to deliver it. Nothing opened?",
+    "statusEmail": "Your brief is ready in your email app. Press send there to deliver it. Nothing opened?",
+    "copyBrief": "Copy your brief",
+    "briefCopied": "Brief copied",
+    "briefIntro": "New project inquiry",
+    "phName": "Your name or agency",
+    "phEmail": "you@company.com",
+    "phNotes": "Deliverables, target deadline, references...",
+    "typeCommercial": "Commercial Ad",
+    "typeAi": "AI & Hybrid Creative",
+    "typeSocial": "Podcast / Social Cutdowns",
+    "typeCine": "Cinematography + Edit",
+    "direct": "Direct:",
+    "copyright": "© 2026 ALI HISHAM / MUZZAINY FILMS — ALEXANDRIA, EG",
+    "pageTitle": "Ali Hisham | Muzzainy Films — Cinematography, Editing & Motion",
+    "copiedToast": "Email copied to clipboard",
+    "filter:All": "All",
+    "filter:Commercials": "Commercials",
+    "filter:AI & Hybrid": "AI & Hybrid",
+    "filter:Podcasts & Social": "Podcasts & Social",
+    "filter:Cinematography": "Cinematography",
+    "capEditTools": "Premiere Pro · DaVinci Resolve",
+    "capColorTools": "DaVinci Resolve · Dehancer · Sony a7S III",
+    "capMotionTools": "After Effects · .mogrt Systems",
+    "capAiTools": "Veo · ElevenLabs · HeyGen"
+  },
+  "ar": {
+    "brandWordmark": "علي هشام",
+    "navWork": "الأعمال",
+    "navAbout": "عني",
+    "navContact": "تواصل",
+    "heroEyebrow": "الإسكندرية، مصر — متاح للعمل عن بُعد",
+    "heroHeadline": "أصوّر إعلانات لعلامات الطعام والأزياء والمنتجات، وأتولى مونتاجها.",
+    "heroSubtitle": "علي هشام — تصوير سينمائي ومونتاج وموشن للإعلانات التجارية ومحتوى الأداء والسرد القصصي الطويل.",
+    "heroCta": "ابدأ مشروعك",
+    "copyLink": "نسخ الرابط",
+    "linkCopied": "تم نسخ الرابط",
+    "reelPlayLabel": "تشغيل الشوريل",
+    "workEyebrow": "أرشيف مختار",
+    "workHeading": "أبرز الأعمال",
+    "aboutEyebrow": "01 / نبذة",
+    "aboutStatement": "مقيم في الإسكندرية، مصر. أعمل مع العلامات التجارية والوكالات حول العالم.",
+    "aboutBio": "مونتير، مصوّر سينمائي ومصمم موشن جرافيك متخصص في الإيقاع الإعلاني، تلوين باستخدام DaVinci Resolve وDehancer، هندسة الصوت، وتقنيات الإنتاج الهجين بالذكاء الاصطناعي.",
+    "capabilitiesEyebrow": "02 / المهارات والأدوات",
+    "capEdit": "المونتاج والسرد القصصي",
+    "capColor": "تصحيح الألوان والتلوين",
+    "capMotion": "الموشن جرافيك والدمج",
+    "capAi": "سير عمل الذكاء الاصطناعي",
+    "contactEyebrow": "للتعاون والمشاريع",
+    "copyBtn": "نسخ",
+    "openInquiryBtn": "أرسل تفاصيل مشروعك ←",
+    "modalClose": "إغلاق [ESC]",
+    "specRole": "الدور",
+    "specTools": "الأدوات",
+    "specFormat": "المقاس",
+    "specYear": "السنة",
+    "drawerTitle": "طلب مشروع جديد",
+    "formName": "الاسم",
+    "formEmail": "البريد الإلكتروني",
+    "formProject": "نوع المشروع",
+    "formNotes": "التفاصيل والجدول الزمني",
+    "formSendWhatsapp": "أرسل عبر واتساب",
+    "formSendEmail": "أرسل بالبريد الإلكتروني",
+    "statusWhatsapp": "رسالتك جاهزة في واتساب. اضغط إرسال هناك لتصلني. لم يُفتح شيء؟",
+    "statusEmail": "رسالتك جاهزة في تطبيق البريد. اضغط إرسال هناك لتصلني. لم يُفتح شيء؟",
+    "copyBrief": "انسخ الرسالة",
+    "briefCopied": "تم نسخ الرسالة",
+    "briefIntro": "طلب مشروع جديد",
+    "phName": "اسمك أو اسم الوكالة",
+    "phEmail": "you@company.com",
+    "phNotes": "المطلوب تسليمه، الموعد النهائي، أمثلة مرجعية...",
+    "typeCommercial": "إعلان تجاري",
+    "typeAi": "محتوى هجين بالذكاء الاصطناعي",
+    "typeSocial": "بودكاست / مقاطع سوشيال",
+    "typeCine": "تصوير سينمائي + مونتاج",
+    "direct": "للتواصل المباشر:",
+    "copyright": "© 2026 علي هشام / Muzzainy Films — الإسكندرية، مصر",
+    "pageTitle": "علي هشام | Muzzainy Films — تصوير سينمائي، مونتاج وموشن",
+    "copiedToast": "تم نسخ البريد الإلكتروني",
+    "filter:All": "الكل",
+    "filter:Commercials": "إعلانات",
+    "filter:AI & Hybrid": "ذكاء اصطناعي وهجين",
+    "filter:Podcasts & Social": "بودكاست وسوشيال",
+    "filter:Cinematography": "تصوير سينمائي"
+  },
+  "projects": {
+    "Showreel": "الشوريل",
+    "Cinematography": "تصوير سينمائي",
+    "Editing": "مونتاج",
+    "Color": "تلوين",
+    "Compositing": "دمج بصري",
+    "Motion": "موشن",
+    "Motion graphics": "موشن جرافيك",
+    "Sound": "صوت",
+    "Multicam": "مونتاج متعدد الكاميرات",
+    "A vertical brand spot for Attention Apparel, shot in a clean studio setup that keeps the focus on the clothes. I filmed it on the Sony a7S III, then edited it, designed the sound and colored it in DaVinci Resolve, using Dehancer for the film effects.": "إعلان عمودي لعلامة Attention Apparel، صُوِّر في استوديو بسيط يُبقي التركيز على الملابس. صوّرته بكاميرا Sony a7S III، ثم نفّذت المونتاج وتصميم الصوت، ولوّنته في DaVinci Resolve مع استخدام Dehancer لمؤثرات الفيلم.",
+    "A vertical reel for Örs cast iron cookware. The presenter talks straight to camera from behind the stove, with the pans always in the foreground. I shot, edited and graded it in warm kitchen tones, and added motion graphics.": "ريل عمودي لأواني Örs المصنوعة من الحديد الزهر. تتحدث مقدّمة العرض مباشرةً إلى الكاميرا من خلف الموقد، والأواني دائماً في مقدمة المشهد. صوّرته ونفّذت المونتاج والتلوين بدرجات مطبخ دافئة، وأضفت الموشن جرافيك.",
+    "A vertical food ad for Buckets Wings in Alexandria, made for paid social and brand reels. I filmed close-up, ASMR-style food shots, then cut them fast and graded them in DaVinci Resolve.": "إعلان طعام عمودي لمطعم Buckets Wings في الإسكندرية، مصمم لإعلانات السوشيال المدفوعة وريلز العلامة. صوّرت لقطات طعام قريبة بأسلوب ASMR، ثم نفّذت مونتاجاً سريع الإيقاع ولوّنتها في DaVinci Resolve.",
+    "A 45-minute cultural podcast episode, edited from two cameras and separately recorded audio. I synced and cut the full conversation, added motion graphics, and made a vertical hook clip to bring in viewers from social.": "حلقة بودكاست ثقافي مدتها 45 دقيقة، من كاميرتين وصوت مسجّل بشكل منفصل. زامنت المادة ونفّذت مونتاج الحوار كاملاً، وأضفت الموشن جرافيك، وأعددت مقطعاً عمودياً افتتاحياً لجذب المشاهدين من السوشيال."
+  }
+}
+  </script>
    <script>
-    // ---------------------------------------------------------
-    // 1. SITE_CONFIG — Update your contact links here (the showreel is the project titled "Showreel" in projects.json)
-    // ---------------------------------------------------------
-        const SITE_CONFIG = {
-      email: "alihisham91@gmail.com",
-      phone: "+201099249977",
-      whatsappUrl: "https://wa.me/201099249977",
-      linkedinUrl: "https://www.linkedin.com/in/muzzainy/",
-      vimeoUrl: "https://vimeo.com/muzzainy"
-    };
-
     // ---------------------------------------------------------
     // 2. DYNAMIC PROJECTS LOADER (Reads from projects.json)
     // ---------------------------------------------------------
@@ -574,12 +721,13 @@
 
     async function loadProjects() {
       try {
-        const res = await fetch(`./projects.json?v=${Date.now()}`);
+        const res = await fetch("./projects.json");
         if (!res.ok) throw new Error("Failed to load projects.json");
         const data = await res.json();
         for(const id of data.sections || []) {
           if (["hero","work","about","contact"].includes(id)) document.querySelector("main").append(document.getElementById(id));
         }
+        applySite(data.site);
         const rawList = Array.isArray(data) ? data : (data.projects || []);
 
         const all = rawList.map((p, idx) => {
@@ -605,6 +753,7 @@
             format: p.format || aspect,
             year: p.year || "2026",
             brief: p.brief || p.breakdown || "",
+            titleAr: p.titleAr || "", roleAr: p.roleAr || "", briefAr: p.briefAr || "",
             thumbnailUrl: (p.thumbnailUrl || "").trim(),
             embedUrl: (p.embedUrl || "").trim(),
             reels: parseReels(p, aspect),
@@ -625,156 +774,55 @@
     // ---------------------------------------------------------
     // 3. BILINGUAL UI STRINGS (EN / AR)
     // ---------------------------------------------------------
+    // The wording itself is the "siteText" JSON above. The editor saves changed
+    // wording as "site" in projects.json, and applySite() lays it over the defaults.
+    const SITE_TEXT = JSON.parse(document.getElementById("siteText").textContent);
+    const CONTACT = { ...SITE_TEXT.contact };
+    const AR_CONTENT = SITE_TEXT.projects;
     const I18N = {
-      en: {
-        brandWordmark: "ALI HISHAM",
-        navWork: "Work",
-        navReel: "Reel",
-        navAbout: "About",
-        navContact: "Contact",
-        heroEyebrow: "ALEXANDRIA, EG — WORLDWIDE REMOTE",
-        heroHeadline: "I shoot and edit ads for food, fashion and product brands.",
-        heroSubtitle: "Ali Hisham — cinematography, editing & motion for commercials, performance creative and long-form storytelling.",
-        reelMetaLeft: "00 / SHOWREEL",
-        heroCta: "Start a project",
-        copyLink: "Copy link",
-        reelCount: n => `${n} reels`,
-        reelName: n => `Reel ${n}`,
-        linkCopied: "Link copied",
-        reelPlayLabel: "Play Showreel",
-        workEyebrow: "SELECTED ARCHIVE",
-        workHeading: "Selected Work",
-        aboutEyebrow: "01 / PROFILE",
-        aboutStatement: "Based in Alexandria, Egypt. Working with brands and agencies worldwide.",
-        aboutBio: "Video editor, cinematographer, and motion designer focused on commercial pacing, color grading in DaVinci Resolve and Dehancer, tactile sound design, and practical AI-hybrid production workflows built for modern retention.",
-        capabilitiesEyebrow: "02 / CAPABILITIES & PIPELINE",
-        capEdit: "Editing & Storytelling",
-        capColor: "Color Grading & Finishing",
-        capMotion: "Motion Design & Compositing",
-        capAi: "AI-Hybrid Creative Workflows",
-        contactEyebrow: "INQUIRIES & BOOKINGS",
-        copyBtn: "Copy",
-        openInquiryBtn: "Send a Brief →",
-        modalClose: "Close [ESC]",
-        specRole: "Role",
-        specTools: "Tools",
-        specFormat: "Format",
-        specYear: "Year",
-        drawerTitle: "PROJECT INQUIRY",
-        formName: "Name",
-        formEmail: "Email",
-        formProject: "Project Type",
-        formNotes: "Brief & Timeline",
-        formSendWhatsapp: "Send on WhatsApp",
-        formSendEmail: "Send by Email",
-        statusWhatsapp: "Your brief is ready in WhatsApp. Press send there to deliver it. Nothing opened?",
-        statusEmail: "Your brief is ready in your email app. Press send there to deliver it. Nothing opened?",
-        copyBrief: "Copy your brief",
-        briefCopied: "Brief copied",
-        briefIntro: "New project inquiry",
-        phName: "Your name or agency",
-        phEmail: "you@company.com",
-        phNotes: "Deliverables, target deadline, references...",
-        typeCommercial: "Commercial Ad",
-        typeAi: "AI & Hybrid Creative",
-        typeSocial: "Podcast / Social Cutdowns",
-        typeCine: "Cinematography + Edit",
-        direct: "Direct:",
-        copyright: "© 2026 ALI HISHAM / MUZZAINY FILMS — ALEXANDRIA, EG",
-        pageTitle: "Ali Hisham | Muzzainy Films — Cinematography, Editing & Motion",
-        copiedToast: "Email copied to clipboard",
-        filters: {
-          "All": "All",
-          "Commercials": "Commercials",
-          "AI & Hybrid": "AI & Hybrid",
-          "Podcasts & Social": "Podcasts & Social",
-          "Cinematography": "Cinematography"
-        }
-      },
-      ar: {
-        brandWordmark: "علي هشام",
-        navWork: "الأعمال",
-        navReel: "الشوريل",
-        navAbout: "عني",
-        navContact: "تواصل",
-        heroEyebrow: "الإسكندرية، مصر — متاح للعمل عن بُعد",
-        heroHeadline: "أصوّر إعلانات لعلامات الطعام والأزياء والمنتجات، وأتولى مونتاجها.",
-        heroSubtitle: "علي هشام — تصوير سينمائي ومونتاج وموشن للإعلانات التجارية ومحتوى الأداء والسرد القصصي الطويل.",
-        reelMetaLeft: "00 / الشوريل",
-        heroCta: "ابدأ مشروعك",
-        copyLink: "نسخ الرابط",
-        reelCount: n => `${n} ريلز`,
-        reelName: n => `ريل ${n}`,
-        linkCopied: "تم نسخ الرابط",
-        reelPlayLabel: "تشغيل الشوريل",
-        workEyebrow: "أرشيف مختار",
-        workHeading: "أبرز الأعمال",
-        aboutEyebrow: "01 / نبذة",
-        aboutStatement: "مقيم في الإسكندرية، مصر. أعمل مع العلامات التجارية والوكالات حول العالم.",
-        aboutBio: "مونتير، مصوّر سينمائي ومصمم موشن جرافيك متخصص في الإيقاع الإعلاني، تلوين باستخدام DaVinci Resolve وDehancer، هندسة الصوت، وتقنيات الإنتاج الهجين بالذكاء الاصطناعي.",
-        capabilitiesEyebrow: "02 / المهارات والأدوات",
-        capEdit: "المونتاج والسرد القصصي",
-        capColor: "تصحيح الألوان والتلوين",
-        capMotion: "الموشن جرافيك والدمج",
-        capAi: "سير عمل الذكاء الاصطناعي",
-        contactEyebrow: "للتعاون والمشاريع",
-        copyBtn: "نسخ",
-        openInquiryBtn: "أرسل تفاصيل مشروعك ←",
-        modalClose: "إغلاق [ESC]",
-        specRole: "الدور",
-        specTools: "الأدوات",
-        specFormat: "المقاس",
-        specYear: "السنة",
-        drawerTitle: "طلب مشروع جديد",
-        formName: "الاسم",
-        formEmail: "البريد الإلكتروني",
-        formProject: "نوع المشروع",
-        formNotes: "التفاصيل والجدول الزمني",
-        formSendWhatsapp: "أرسل عبر واتساب",
-        formSendEmail: "أرسل بالبريد الإلكتروني",
-        statusWhatsapp: "رسالتك جاهزة في واتساب. اضغط إرسال هناك لتصلني. لم يُفتح شيء؟",
-        statusEmail: "رسالتك جاهزة في تطبيق البريد. اضغط إرسال هناك لتصلني. لم يُفتح شيء؟",
-        copyBrief: "انسخ الرسالة",
-        briefCopied: "تم نسخ الرسالة",
-        briefIntro: "طلب مشروع جديد",
-        phName: "اسمك أو اسم الوكالة",
-        phEmail: "you@company.com",
-        phNotes: "المطلوب تسليمه، الموعد النهائي، أمثلة مرجعية...",
-        typeCommercial: "إعلان تجاري",
-        typeAi: "محتوى هجين بالذكاء الاصطناعي",
-        typeSocial: "بودكاست / مقاطع سوشيال",
-        typeCine: "تصوير سينمائي + مونتاج",
-        direct: "للتواصل المباشر:",
-        copyright: "© 2026 علي هشام / Muzzainy Films — الإسكندرية، مصر",
-        pageTitle: "علي هشام | Muzzainy Films — تصوير سينمائي، مونتاج وموشن",
-        copiedToast: "تم نسخ البريد الإلكتروني",
-        filters: {
-          "All": "الكل",
-          "Commercials": "إعلانات",
-          "AI & Hybrid": "ذكاء اصطناعي وهجين",
-          "Podcasts & Social": "بودكاست وسوشيال",
-          "Cinematography": "تصوير سينمائي"
-        }
-      }
+      en: { ...SITE_TEXT.en, reelCount: n => `${n} reels`, reelName: n => `Reel ${n}` },
+      ar: { ...SITE_TEXT.ar, reelCount: n => `${n} ريلز`, reelName: n => `ريل ${n}` }
     };
 
-    // Arabic for text that comes from projects.json, looked up by the exact English.
-    // Text edited later without a match here simply shows in English.
-    const AR_CONTENT = {
-      "Showreel": "الشوريل",
-      "Cinematography": "تصوير سينمائي",
-      "Editing": "مونتاج",
-      "Color": "تلوين",
-      "Compositing": "دمج بصري",
-      "Motion": "موشن",
-      "Motion graphics": "موشن جرافيك",
-      "Sound": "صوت",
-      "Multicam": "مونتاج متعدد الكاميرات",
-      "A vertical brand spot for Attention Apparel, shot in a clean studio setup that keeps the focus on the clothes. I filmed it on the Sony a7S III, then edited it, designed the sound and colored it in DaVinci Resolve, using Dehancer for the film effects.": "إعلان عمودي لعلامة Attention Apparel، صُوِّر في استوديو بسيط يُبقي التركيز على الملابس. صوّرته بكاميرا Sony a7S III، ثم نفّذت المونتاج وتصميم الصوت، ولوّنته في DaVinci Resolve مع استخدام Dehancer لمؤثرات الفيلم.",
-      "A vertical reel for Örs cast iron cookware. The presenter talks straight to camera from behind the stove, with the pans always in the foreground. I shot, edited and graded it in warm kitchen tones, and added motion graphics.": "ريل عمودي لأواني Örs المصنوعة من الحديد الزهر. تتحدث مقدّمة العرض مباشرةً إلى الكاميرا من خلف الموقد، والأواني دائماً في مقدمة المشهد. صوّرته ونفّذت المونتاج والتلوين بدرجات مطبخ دافئة، وأضفت الموشن جرافيك.",
-      "A vertical food ad for Buckets Wings in Alexandria, made for paid social and brand reels. I filmed close-up, ASMR-style food shots, then cut them fast and graded them in DaVinci Resolve.": "إعلان طعام عمودي لمطعم Buckets Wings في الإسكندرية، مصمم لإعلانات السوشيال المدفوعة وريلز العلامة. صوّرت لقطات طعام قريبة بأسلوب ASMR، ثم نفّذت مونتاجاً سريع الإيقاع ولوّنتها في DaVinci Resolve.",
-      "A 45-minute cultural podcast episode, edited from two cameras and separately recorded audio. I synced and cut the full conversation, added motion graphics, and made a vertical hook clip to bring in viewers from social.": "حلقة بودكاست ثقافي مدتها 45 دقيقة، من كاميرتين وصوت مسجّل بشكل منفصل. زامنت المادة ونفّذت مونتاج الحوار كاملاً، وأضفت الموشن جرافيك، وأعددت مقطعاً عمودياً افتتاحياً لجذب المشاهدين من السوشيال."
-    };
+    function applySite(site = {}) {
+      for (const lang of ["en", "ar"]) {
+        for (const [key, value] of Object.entries(site[lang] || {})) {
+          if (typeof value === "string" && value && typeof I18N[lang][key] !== "function") I18N[lang][key] = value;
+        }
+      }
+      for (const [key, value] of Object.entries(site.contact || {})) {
+        if (typeof value !== "string" || !(key in CONTACT)) continue;
+        if (key === "email" ? value.includes("@") : key === "whatsapp" ? /^\d*$/.test(value) : /^(https:\/\/\S+)?$/.test(value)) CONTACT[key] = value;
+      }
+      applyText();
+      applyContact();
+    }
+
+    function applyText() {
+      const t = key => I18N[currentLang][key] || I18N.en[key];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const text = t(el.dataset.i18n);
+        if (text) el.textContent = text;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      document.title = t("pageTitle");
+    }
+
+    // A contact link left empty in the editor disappears from the page
+    function applyContact() {
+      document.getElementById("contactEmailDisplay").textContent = CONTACT.email;
+      document.getElementById("drawerEmailText").textContent = CONTACT.email;
+      const whatsapp = CONTACT.whatsapp && `https://wa.me/${CONTACT.whatsapp}`;
+      Object.entries({
+        linkLinkedin: CONTACT.linkedin, linkVimeo: CONTACT.vimeo, linkInstagram: CONTACT.instagram,
+        linkWhatsapp: whatsapp, menuWhatsapp: whatsapp
+      }).forEach(([id, href]) => {
+        const link = document.getElementById(id);
+        link.classList.toggle("hidden", !href);
+        link.href = href || "#";
+      });
+      document.querySelector('#briefForm [value="whatsapp"]').classList.toggle("hidden", !whatsapp);
+    }
 
     // Translate a projects.json value; "A · B" lists are translated item by item
     function tr(text) {
@@ -782,8 +830,13 @@
       return AR_CONTENT[text] || text.split(" · ").map(part => AR_CONTENT[part.trim()] || part).join(" · ");
     }
 
+    // A project's own Arabic text wins over the built-in translation
+    function trOf(p, key) {
+      return (currentLang === "ar" && p[`${key}Ar`]) || tr(p[key]);
+    }
+
     function categoryLabel(category) {
-      const label = I18N[currentLang].filters[category] || category;
+      const label = I18N[currentLang]["filter:" + category] || category;
       return currentLang === "ar" ? label : label.toUpperCase();
     }
 
@@ -808,7 +861,7 @@
       // Only offer filters that have work behind them
       bar.innerHTML = FILTERS.filter(f => f === "All" || PROJECTS_DATA.some(p => p.categories.includes(f))).map(f => {
         const activeClass = f === activeFilter ? "active" : "";
-        const label = I18N[currentLang].filters[f] || f;
+        const label = I18N[currentLang]["filter:" + f] || f;
         return `<button onclick="setFilter('${f}')" class="filter-tab ${activeClass}">${label}</button>`;
       }).join("");
     }
@@ -855,11 +908,11 @@
                   ${p.index} / ${categoryLabel(p.category)} &middot; ${p.format} &middot; ${p.year}
                 </div>
                 <h3 class="text-base sm:text-lg font-medium text-bone tracking-[-0.01em] group-hover:opacity-75 transition">
-                  <button type="button" class="card-open text-start">${tr(p.title)}</button>
+                  <button type="button" class="card-open text-start">${trOf(p, "title")}</button>
                 </h3>
               </div>
               <div class="hidden sm:block font-mono text-[11px] uppercase tracking-[0.06em] text-muted text-end max-w-[190px] leading-relaxed">
-                ${tr(p.role)}
+                ${trOf(p, "role")}
               </div>
             </div>
           </article>
@@ -886,15 +939,7 @@
       document.getElementById("langEnBtn").className = lang === "en" ? "text-bone transition" : "text-muted hover:text-bone transition";
       document.getElementById("langArBtn").className = lang === "ar" ? "text-bone transition" : "text-muted hover:text-bone transition";
 
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (I18N[lang][key]) el.textContent = I18N[lang][key];
-      });
-
-      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-        el.placeholder = I18N[lang][el.getAttribute("data-i18n-placeholder")];
-      });
-      document.title = I18N[lang].pageTitle;
+      applyText();
       document.getElementById("briefStatus").classList.add("hidden");
 
       renderFilters();
@@ -1147,9 +1192,9 @@
       if (updateUrl) history.pushState({ project: p.id }, "", `#${projectSlug(p)}`);
 
       document.getElementById("modalIndexLine").textContent = [`${p.index} / ${categoryLabel(p.category)}`, p.client.toUpperCase()].filter(Boolean).join(" · ");
-      document.getElementById("modalTitle").textContent = tr(p.title);
-      document.getElementById("modalBrief").textContent = tr(p.brief);
-      document.getElementById("modalRole").textContent = tr(p.role);
+      document.getElementById("modalTitle").textContent = trOf(p, "title");
+      document.getElementById("modalBrief").textContent = trOf(p, "brief");
+      document.getElementById("modalRole").textContent = trOf(p, "role");
       document.getElementById("modalTools").textContent = p.tools;
       document.getElementById("modalFormat").textContent = p.format;
       document.getElementById("modalYear").textContent = p.year;
@@ -1216,9 +1261,9 @@
       ].join("\n");
 
       if (via === "email") {
-        window.location.href = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBrief.replace(/\r?\n/g, "\r\n"))}`;
+        window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBrief.replace(/\r?\n/g, "\r\n"))}`;
       } else {
-        window.open(`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(lastBrief)}`, "_blank", "noopener");
+        window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(lastBrief)}`, "_blank", "noopener");
       }
 
       document.getElementById("briefStatusText").textContent = via === "email" ? t.statusEmail : t.statusWhatsapp;
@@ -1248,7 +1293,7 @@
     }
 
     function copyEmail() {
-      copyText(SITE_CONFIG.email, I18N[currentLang].copiedToast);
+      copyText(CONTACT.email, I18N[currentLang].copiedToast);
     }
 
     function showToast(msg) {
@@ -1265,16 +1310,12 @@
     // 9. INIT
     // ---------------------------------------------------------
     async function init() {
-      document.getElementById("contactEmailDisplay").textContent = SITE_CONFIG.email;
-      document.getElementById("drawerEmailText").textContent = SITE_CONFIG.email;
-      document.getElementById("linkLinkedin").href = SITE_CONFIG.linkedinUrl;
-      document.getElementById("linkVimeo").href = SITE_CONFIG.vimeoUrl;
-      document.getElementById("linkWhatsapp").href = SITE_CONFIG.whatsappUrl;
-      document.getElementById("menuWhatsapp").href = SITE_CONFIG.whatsappUrl;
+      applyContact();
 
       if (new URLSearchParams(location.search).get("lang") === "ar") setLanguage("ar");
 
       await loadProjects();
+      document.documentElement.classList.remove("loading");
       renderFilters();
       renderWorkGrid();
       renderShowreel();

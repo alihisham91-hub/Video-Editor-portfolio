@@ -49,8 +49,13 @@ input[type=range]{accent-color:var(--lime);padding:0}#status,#notice{color:var(-
 .reelrow.bad{border-color:#e7866b}.reelhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .reelpic{width:46px;height:72px;flex:none;border-radius:5px;background:#26282a;object-fit:cover;display:grid;place-items:center;font-size:10px;color:#a4a6a9;text-align:center}
 .reelrow nav{gap:5px;margin:0}.reelrow nav>*{padding:8px 9px;font-size:12px}
+#textPanel h2{margin:0 auto 0 0}#textPanel>nav{position:sticky;top:-20px;background:#1b1c1e;padding:10px 0;z-index:1}
+#textPanel details{border-top:1px solid var(--line);padding:12px 0}#textPanel summary{cursor:pointer;font-size:16px;font-weight:550;padding:4px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:12px}.pair>b{grid-column:1/-1;font-size:13px}
+#textStatus{color:#ffb29c;flex-basis:100%}#textStatus:empty{display:none}#textPanel textarea,#fields textarea{min-height:84px}#textPanel .changed{border-color:var(--lime)}
+@media(max-width:650px){.pair{grid-template-columns:1fr}}
 </style>
-<header><strong>◩　Muzzainy Films</strong><span id=state>Local draft</span><button id=undo>Undo</button><button id=redo>Redo</button><button id=preview>Preview</button><button id=portfolioPDF disabled title="Download the current draft in gallery order without publishing">Export PDF Portfolio ↓</button><label><input id=pdfBriefs type=checkbox style="width:auto;margin:0;vertical-align:middle"> Include project briefs</label><button id=export>Export ZIP ↓</button><button id=publish class=primary disabled>Publish ↗</button></header>
+<header><strong>◩　Muzzainy Films</strong><span id=state>Local draft</span><button id=undo>Undo</button><button id=redo>Redo</button><button id=preview>Preview</button><button id=siteTextOpen disabled>Website text</button><button id=portfolioPDF disabled title="Download the current draft in gallery order without publishing">Export PDF Portfolio ↓</button><label><input id=pdfBriefs type=checkbox style="width:auto;margin:0;vertical-align:middle"> Include project briefs</label><button id=export>Export ZIP ↓</button><button id=publish class=primary disabled>Publish ↗</button></header>
 <main><section>
 <small>01　/　Portfolio studio　1.3</small>
 <nav><h1>Selected work</h1><button id=phone>Phone</button><button class=editing id=add>＋ Project</button></nav>
@@ -74,6 +79,11 @@ input[type=range]{accent-color:var(--lime);padding:0}#status,#notice{color:var(-
 <label>Time　<output></output><input id=time type=range min=0 step=.01></label>
 <label>Zoom · drag the image to reposition<input id=zoom type=range min=1 max=4 step=.01 value=1></label>
 <footer><button id=reset>Center</button><button id=save>Save WebP</button><button id=apply class=primary>Apply cover</button></footer>
+</dialog>
+<dialog id=textPanel aria-labelledby=textTitle>
+<nav><h2 id=textTitle>Website text</h2><button id=textClose class=primary>Done</button><div id=textStatus role=status></div></nav>
+<div class=hint>Changes stay in this draft until you publish. To go back to the original wording, empty a box.</div>
+<div id=textFields></div>
 </dialog>
 <dialog id=publishPanel aria-labelledby=pubTitle>
 <nav><h2 id=pubTitle>Publish to GitHub</h2><button id=pubClose>Close ×</button></nav>
@@ -210,7 +220,7 @@ const seed={
 const d=document,$=s=>d.querySelector(s),make=t=>d.createElement(t),clone=structuredClone,notice=t=>$('#notice').textContent=t
 const raw='https://raw.githubusercontent.com/alihisham91-hub/Video-Editor-portfolio/'
 const base=raw+'main/',previewBase=raw+'studio-thumbnails-12/'
-let liveBase='',publishedAt=0
+let liveBase='',publishedAt=0,siteDefaults=null
 let original=seed,data=clone(seed),current=0,past=[],future=[],dragIndex,db,cache=new Map(),busy=false,stop=false
 const all=()=>data.projects,selected=()=>all()[current],snapshot=()=>clone({data,current}),saveable=()=>({...snapshot(),liveBase,publishedAt})
 function before(){past.push(snapshot());if(past.length>24)past.shift();future=[]}
@@ -240,6 +250,82 @@ function srcFor(p){
 }
 // A project keeps its extra videos in one text field, one per line:
 // link | name | shape | cover. The website reads the same format.
+const textGroups=[
+ ['Headline',{heroEyebrow:'Small line above',heroHeadline:'Headline',heroSubtitle:'Text under the headline',heroCta:'Button'}],
+ ['About',{aboutEyebrow:'Small line above',aboutStatement:'Main sentence',aboutBio:'About text'}],
+ ['Skills',{capabilitiesEyebrow:'Small line above',capEdit:'Skill 1',capEditTools:'Skill 1 tools',capColor:'Skill 2',capColorTools:'Skill 2 tools',capMotion:'Skill 3',capMotionTools:'Skill 3 tools',capAi:'Skill 4',capAiTools:'Skill 4 tools'}],
+ ['Contact',{contactEyebrow:'Small line above',openInquiryBtn:'Button',copyright:'Bottom line'}],
+ ['Menu and work section',{brandWordmark:'Your name, top left',navWork:'Menu: Work',navAbout:'Menu: About',navContact:'Menu: Contact',workEyebrow:'Small line above your work',workHeading:'Work heading','filter:All':'Filter: All','filter:Commercials':'Filter: Commercials','filter:AI & Hybrid':'Filter: AI & Hybrid','filter:Podcasts & Social':'Filter: Podcasts & Social','filter:Cinematography':'Filter: Cinematography',pageTitle:'Browser tab and Google title'}],
+ ['Inquiry form and buttons',{drawerTitle:'Form title',formName:'Name label',phName:'Name example',formEmail:'Email label',phEmail:'Email example',formProject:'Project type label',typeCommercial:'Project type 1',typeAi:'Project type 2',typeSocial:'Project type 3',typeCine:'Project type 4',formNotes:'Notes label',phNotes:'Notes example',formSendWhatsapp:'WhatsApp button',formSendEmail:'Email button',statusWhatsapp:'After sending on WhatsApp',statusEmail:'After sending by email',copyBrief:'Copy the message',briefCopied:'Message copied',briefIntro:'First line of the message',direct:'Label before your email',copyBtn:'Copy email button',copiedToast:'Email copied',copyLink:'Copy project link',linkCopied:'Link copied',reelPlayLabel:'Play showreel',modalClose:'Close button',specRole:'Project detail: Role',specTools:'Project detail: Tools',specFormat:'Project detail: Format',specYear:'Project detail: Year'}]
+]
+const contactFields={email:'Email',whatsapp:'WhatsApp number, with country code',linkedin:'LinkedIn link',vimeo:'Vimeo link',instagram:'Instagram link'}
+async function loadSiteDefaults(){
+ for(let url of ['https://muzzainyfilms.pages.dev/','./']){
+ try{
+ let r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(6000)}),el=r.ok&&new DOMParser().parseFromString(await r.text(),'text/html').getElementById('siteText')
+ if(el)return JSON.parse(el.textContent)
+ }catch{}
+ }
+ return null
+}
+function setSite(part,key,value){
+ let site=data.site??={},box=site[part]??={}
+ if(value===undefined)delete box[key];else box[key]=value
+}
+function checkContact(key,v){
+ if(key==='email'){if(!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v))throw Error('Enter a full email address.');return v}
+ if(!v)return ''
+ if(key==='whatsapp'){
+ let n=v.replace(/^\s*00/,'').replace(/\D/g,'')
+ if(!/^[1-9]\d{7,14}$/.test(n))throw Error('Start the WhatsApp number with the country code, for example +20.')
+ return n
+ }
+ if(!/^https?:/i.test(v))v='https://'+v
+ v=v.replace(/^http:/i,'https:')
+ if(!/^https:\/\/[^"<>\s/]+\.[^"<>\s]+$/.test(v))throw Error('Check the '+contactFields[key]+'.')
+ return v
+}
+function renderText(){
+ let box=$('#textFields');box.replaceChildren()
+ for(let [title,keys] of textGroups){
+ let group=make('details'),sum=make('summary');sum.textContent=title;group.append(sum);group.open=title==='Headline'
+ if(title==='Contact')for(let [key,label] of Object.entries(contactFields)){
+ let l=make('label'),el=make('input'),saved=()=>data.site?.contact?.[key]??siteDefaults.contact[key]??'',show=()=>{el.value=(key==='whatsapp'&&saved()?'+':'')+saved();el.classList.toggle('changed',data.site?.contact?.[key]!==undefined)}
+ l.textContent=label+(key==='email'?'':' • empty hides it');el.dir='ltr';show()
+ el.onchange=()=>{$('#textStatus').textContent=''
+ try{let v=checkContact(key,el.value.trim());edit(()=>setSite('contact',key,v===siteDefaults.contact[key]?undefined:v))}catch(e){$('#textStatus').textContent=e.message}
+ show()}
+ l.append(el);group.append(l)
+ }
+ for(let [key,label] of Object.entries(keys)){
+ let pair=make('div'),name=make('b');pair.className='pair';name.textContent=label;pair.append(name)
+ for(let [lang,title] of [['en','English'],['ar','Arabic']]){
+ let l=make('label'),original=siteDefaults[lang][key]??'',long=(siteDefaults.en[key]||'').length>45,el=make(long?'textarea':'input')
+ let show=()=>{el.value=data.site?.[lang]?.[key]??original;el.classList.toggle('changed',data.site?.[lang]?.[key]!==undefined)}
+ l.textContent=title;el.dir=lang==='ar'?'auto':'ltr';el.lang=lang;el.setAttribute('aria-label',label+', '+title);el.placeholder=original||'Same as English';show()
+ el.onchange=()=>{
+ let v=el.value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim(),other=lang==='en'?'ar':'en'
+ edit(()=>setSite(lang,key,!v||v===original?undefined:v));show()
+ $('#textStatus').textContent=v&&v!==original&&siteDefaults[other][key]&&data.site[other]?.[key]===undefined?'Remember to update the '+(other==='ar'?'Arabic':'English')+' too: '+label:''
+ }
+ l.append(el);pair.append(l)
+ }
+ group.append(pair)
+ }
+ box.append(group)
+ }
+}
+$('#siteTextOpen').onclick=()=>{
+ if(busy)return
+ if(!siteDefaults){notice('Could not load the website text. Check your connection and reload.');return}
+ $('#textStatus').textContent='';renderText();$('#textPanel').showModal()
+}
+$('#textClose').onclick=()=>$('#textPanel').close()
+// The Arabic a project shows now: its own, or the built-in translation of this exact English
+function builtInArabic(text){
+ let d=siteDefaults?.projects||{},parts=String(text||'').split(' · ')
+ return d[text]||(parts.some(v=>d[v.trim()])?parts.map(v=>d[v.trim()]||v).join(' · '):'')
+}
 function readReels(p){
  return String(p.reels||'').split('\n').filter(l=>l.trim()).map(line=>{
  let [url,...rest]=line.split('|').map(v=>v.trim()),r={url:url==='-'?'':url,name:'',aspect:'',cover:''}
@@ -334,17 +420,24 @@ function render(){
  $('#url').value=p.embedUrl||'';$('#reframe').disabled=!p.thumbnailUrl
  renderReels(p)
  $('#fields').replaceChildren()
- for(let [key,label,options] of [['aspect','Format',['16:9','9:16','4:5','1:1']],['width','Width · columns',12],['start','Start · 0 is automatic',13-layout(p)[1]],['title','Title'],['client','Client'],['category','Category',['commercial','ai','social','cinematography']],['year','Year'],['role','Role'],['tools','Tools'],[p.brief?'brief':'breakdown','Brief'],['thumbnailUrl','Cover URL'],['x','Crop X',100],['y','Crop Y',100]]){
- let l=make('label'),el=make(Array.isArray(options)?'select':label==='Brief'?'textarea':'input');l.textContent=label
+ for(let [key,label,options] of [['aspect','Format',['16:9','9:16','4:5','1:1']],['width','Width · columns',12],['start','Start · 0 is automatic',13-layout(p)[1]],['title','Title'],['titleAr','Arabic title'],['client','Client'],['category','Category',['commercial','ai','social','cinematography']],['year','Year'],['role','Role'],['roleAr','Arabic role'],['tools','Tools'],[p.brief?'brief':'breakdown','Brief'],['briefAr','Arabic brief'],['thumbnailUrl','Cover URL'],['x','Crop X',100],['y','Crop Y',100]]){
+ let l=make('label'),el=make(Array.isArray(options)?'select':/brief$/i.test(label)?'textarea':'input');l.textContent=label
  if(Array.isArray(options))for(let v of new Set([...options,p[key]].filter(Boolean)))el.add(new Option(v,v))
  if(typeof options==='number'){el.type=options===100?'range':'number';el.min=key==='width'?1:0;el.max=options}
  let value=p[key]??(key==='width'?layout(p)[1]:key==='start'?0:options===100?50:'')
- el.value=key==='thumbnailUrl'&&value.startsWith('data:')?'':value
+ let english={titleAr:'title',roleAr:'role',briefAr:p.brief?'brief':'breakdown'}[key],translated=english?builtInArabic(p[english]):''
+ el.value=key==='thumbnailUrl'&&value.startsWith('data:')?'':value||translated
+ if(english){el.dir='auto';el.lang='ar';el.placeholder='Empty shows the English'}
  if(key==='thumbnailUrl'&&value.startsWith('data:'))el.placeholder='Generated WebP'
  el.onchange=()=>{if(!el.reportValidity())return
  let val=typeof options==='number'?Number(el.value):el.value.trim()
  if(key==='thumbnailUrl'&&val&&!/^(https?:\/\/|\.\/thumbnails\/)[^"<>\s]+$/i.test(val)){notice('Use an HTTP(S) image URL.');return}
- edit(()=>{p[key]=val;if(key==='width'||key==='aspect')p.start=0;if(key==='aspect'){delete p.width;delete p.colSpan}if(key==='thumbnailUrl'||key==='aspect')cache.delete(p.id)})}
+
+ if(english){edit(()=>{if(!val||val===translated)delete p[key];else p[key]=val.replace(/[<>]/g,'')});return}
+ // keep the Arabic in place when its English changes, and say so
+ let arKey={title:'titleAr',role:'roleAr',brief:'briefAr',breakdown:'briefAr'}[key],kept=arKey&&(p[arKey]||builtInArabic(p[key]))
+ if(kept&&key!=='role')notice('Arabic still shows the previous '+(key==='title'?'title':'brief')+'. Update it below.')
+ edit(()=>{if(kept&&!p[arKey]&&key!=='role')p[arKey]=kept;p[key]=val;if(key==='width'||key==='aspect')p.start=0;if(key==='aspect'){delete p.width;delete p.colSpan}if(key==='thumbnailUrl'||key==='aspect')cache.delete(p.id)})}
  l.append(el);$('#fields').append(l)
  }
  $('#sections').replaceChildren()
@@ -370,7 +463,7 @@ async function loadLive(){
 async function init(){
  $('main').inert=true
  let live=null
- try{live=await loadLive();original=live}catch{}
+ ;[live,siteDefaults]=await Promise.all([loadLive().catch(()=>null),loadSiteDefaults()]);if(live)original=live
  data=clone(original)
  try{
  db=await new Promise((res,rej)=>{let r=indexedDB.open('muzzainy-cover-studio-13',1);r.onupgradeneeded=()=>r.result.createObjectStore('draft');r.onsuccess=()=>res(r.result);r.onerror=rej})
@@ -382,7 +475,7 @@ async function init(){
  else if(!liveBase||JSON.stringify(data)===liveBase&&Date.now()-publishedAt>180000){data=clone(live);liveBase=now;current=Math.min(current,all().length-1)}
  else if(now!==liveBase&&Date.now()-publishedAt>180000)warning='The live site changed after this draft was started. Publishing this draft would undo those changes. Use “Load live version” at the bottom of the gallery to start from the live site.'
  persist()
- render();if(warning)notice(warning);$('main').inert=false;$('#publish').disabled=false;$('#portfolioPDF').disabled=false
+ render();if(warning)notice(warning);$('main').inert=false;$('#publish').disabled=false;$('#portfolioPDF').disabled=false;$('#siteTextOpen').disabled=false
  const auth=new URLSearchParams(location.search).get('auth')
  if(auth){
  history.replaceState(null,'',location.pathname)
@@ -700,6 +793,7 @@ $('#signOut').onclick=async()=>{
 }
 function choiceAfterLogout(){review=null;confirmBox.value='';message('Signed out on this browser.')}
 function checkDraft(copy){
+ for(const part of Object.values(copy.site||{}))for(const v of Object.values(part))if(typeof v!=='string'||/[<>]/.test(v))throw Error('Remove angle brackets from the website text.')
  if(!copy.projects.length||!Array.isArray(copy.sections))throw Error('Incomplete gallery.')
  const ids=new Set()
  for(const p of copy.projects){
@@ -722,12 +816,17 @@ function summary(old,copy,assets){
  if(!prior)lines.push('+ Add '+p.title)
  else{
  let fields=[...new Set([...Object.keys(p),...Object.keys(prior)])].filter(k=>k!=='index'&&!same(p[k],prior[k]))
- if(fields.length)lines.push('• '+p.title+' — '+fields.map(k=>({thumbnailUrl:'cover',embedUrl:'video',x:'crop X',y:'crop Y',reelName:'main reel name'})[k]||k).join(', '))
+ if(fields.length)lines.push('• '+p.title+' — '+fields.map(k=>({thumbnailUrl:'cover',embedUrl:'video',x:'crop X',y:'crop Y',reelName:'main reel name',titleAr:'Arabic title',roleAr:'Arabic role',briefAr:'Arabic brief',breakdown:'brief'})[k]||k).join(', '))
  }
  prev.delete(p.id)
  }
  for(let p of prev.values())lines.push('− Remove '+p.title)
  if(!same(old.projects.map(p=>p.id),copy.projects.map(p=>p.id)))lines.push('Gallery order → '+copy.projects.map(p=>p.title).join(' / '))
+ const names=Object.assign({},...textGroups.map(g=>g[1]))
+ for(const [part,label] of [['en','English'],['ar','Arabic'],['contact','Contact']]){
+ const was=old.site?.[part]||{},is=copy.site?.[part]||{}
+ for(const k of new Set([...Object.keys(was),...Object.keys(is)]))if(was[k]!==is[k])lines.push('• '+label+' • '+(part==='contact'?contactFields[k]:names[k]||k)+' → '+(is[k]===undefined?'original':is[k]||'hidden'))
+ }
  if(!same(old.sections,copy.sections))lines.push('Page order → '+copy.sections.join(' / '))
  if(assets.length)lines.push('Cover files\n'+assets.map(a=>a.path).join('\n'))
  return [copy.projects.length+' projects • '+assets.length+' cover files',copy.projects.filter(p=>!p.embedUrl).length+' without playback • '+copy.projects.filter(p=>!p.thumbnailUrl).length+' without covers','',...lines].join('\n')

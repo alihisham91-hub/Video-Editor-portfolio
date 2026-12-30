@@ -21,3 +21,5 @@ A 503 means settings are missing. For a 403, check the exact preview hostname, o
 ## Editor 1.3
 
 `/Muzzainy-Editor-1.3.html` on the same host adds reels inside a project. It starts from the live gallery and keeps its own draft, separate from 1.2. Sign-in is shared and returns to the editor it started from. Reels are stored as text in a project's `reels` field, one per line: link | name | shape | cover.
+
+Editor 1.3 also edits the website text and contact links. Only changed wording is saved, under `site` in projects.json. The original wording is the `siteText` JSON in index.html. Editor 1.2 does not know about `site`, so publishing from it would drop those changes; the review step warns first.

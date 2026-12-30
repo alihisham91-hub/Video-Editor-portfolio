@@ -98,6 +98,11 @@ export async function onRequest({request,env}){
   }
   const gallery=JSON.parse(json)
   if(!Array.isArray(gallery.projects)||!gallery.projects.length||!Array.isArray(gallery.sections)||gallery.sections.some(k=>!['hero','work','about','contact'].includes(k)))fail(400,'Invalid project list or section order.')
+  if(gallery.site!==undefined){
+   const parts=gallery.site
+   if(!parts||typeof parts!=='object'||Object.keys(parts).some(k=>!['en','ar','contact'].includes(k))||Object.values(parts).some(part=>!part||typeof part!=='object'||Object.values(part).some(v=>typeof v!=='string'||/[<>]/.test(v))))fail(400,'Check the website text.')
+   if(Object.entries(parts.contact||{}).some(([k,v])=>k==='email'?!/^[^\s@"]+@[^\s@"]+$/.test(v):k==='whatsapp'?!/^\d*$/.test(v):!/^(https:\/\/[^"\s]+)?$/.test(v)))fail(400,'Check the contact links.')
+  }
   const covers=new Set()
   for(const p of gallery.projects){
    if(!/^[a-zA-Z0-9_-]+$/.test(p.id)||Object.values(p).some(v=>typeof v==='object'||/[<>]/.test(v)))fail(400,'Check project fields.')
@@ -120,6 +125,7 @@ export async function onRequest({request,env}){
   if(action==='publish'&&base.head!==proof.head)fail(409,'Branch changed. Review again.')
   const old=JSON.parse(dec.decode(bytes((await git('blobs/'+base.files.get('projects.json'))).content)))
   const warnings=[],items=[],seen=new Set()
+  if(old.site&&!gallery.site)warnings.push('This draft has no website text. Publishing it puts the original headline, About, contact and Arabic text back. Use editor 1.3 to keep your changes.')
   for(const {path,content} of assets){
    if(!covers.has(path)||seen.has(path)||!/^thumbnails\/[\w-]+-[a-f0-9]{24}\.webp$/.test(path)||typeof content!=='string'||!/^UklGR[A-Za-z0-9+/]+=*$/.test(content)||atob(content.slice(0,16)).slice(8,12)!=='WEBP')fail(400,'Invalid WebP cover.')
    seen.add(path)
