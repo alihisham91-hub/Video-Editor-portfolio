@@ -127,6 +127,14 @@
       background-size: 3px 3px;
     }
 
+    /* Reel picker inside a project */
+    .reel { position: relative; display: block; overflow: hidden; background: #1b1b1e; border: 1px solid rgba(255, 255, 255, 0.14); color: var(--bone); }
+    .reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: opacity 0.25s ease; }
+    .reel:hover img, .reel[aria-pressed="true"] img { opacity: 1; }
+    .reel[aria-pressed="true"] { border-color: var(--bone); box-shadow: 0 0 0 1px var(--bone); }
+    .reel span { position: absolute; inset: auto 0 0 0; padding: 18px 6px 5px; font-size: 11px; line-height: 1.25; text-align: start; background: linear-gradient(transparent, rgba(5, 5, 5, 0.85)); overflow-wrap: anywhere; }
+    #modalPanel.tall #modalReelsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
     /* Visible keyboard focus; a focused project outlines its whole card */
     :focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
     .card-open:focus-visible { outline: none; }
@@ -409,6 +417,12 @@
 
       <!-- Two-Column Editorial Details -->
       <div id="modalDetails" class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <!-- Reel picker: only for projects with more than one video -->
+        <div id="modalReels" class="hidden md:col-span-12">
+          <div id="modalReelsLabel" class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-3"></div>
+          <div id="modalReelsGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5"></div>
+        </div>
+
         <!-- Left: Title & Breakdown -->
         <div class="md:col-span-7">
           <h3 id="modalTitle" class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-bone mb-3"></h3>
@@ -521,6 +535,34 @@
     let PROJECTS_DATA = [];
     let SHOWREEL = null;
 
+    // More videos in one project: in projects.json give it a "reels" text with one
+    // video per line (\n), after the main one in embedUrl:
+    //   "reels": "https://player.vimeo.com/video/111 | Teaser\nhttps://player.vimeo.com/video/222"
+    // Optional after the link, split by "|": a name, a shape such as 16:9, a cover image.
+    // It stays plain text because the editor's publisher refuses lists inside a project.
+    function parseReels(p, aspect) {
+      const main = { url: (p.embedUrl || "").trim(), name: "", aspect, cover: (p.thumbnailUrl || "").trim() };
+      const more = String(p.reels || "").split("\n").map(line => {
+        const [url, ...extras] = line.split("|").map(part => part.trim());
+        const reel = { url: toEmbed(url), name: "", aspect, cover: "" };
+        extras.forEach(extra => {
+          if (/^\d+:\d+$/.test(extra)) reel.aspect = extra;
+          else if (/\.(webp|jpe?g|png)$/i.test(extra)) reel.cover = extra;
+          else reel.name = extra;
+        });
+        return reel;
+      }).filter(reel => /^https:\/\/[^\s"<>]+$/.test(reel.url));
+      return main.url ? [main, ...more] : more;
+    }
+
+    // Accept ordinary share links as well as embed links
+    function toEmbed(url) {
+      const vimeo = url.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d+)(?:\/(\w+))?/);
+      if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}${vimeo[2] ? `?h=${vimeo[2]}` : ""}`;
+      const youtube = url.match(/^https:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?v=))([\w-]{11})/);
+      return youtube ? `https://www.youtube.com/embed/${youtube[1]}` : url;
+    }
+
     const CATEGORY_MAP = {
       commercial: "Commercials",
       ai: "AI & Hybrid",
@@ -565,6 +607,7 @@
             brief: p.brief || p.breakdown || "",
             thumbnailUrl: (p.thumbnailUrl || "").trim(),
             embedUrl: (p.embedUrl || "").trim(),
+            reels: parseReels(p, aspect),
             tone: p.tone || "linear-gradient(155deg, #1b1b1e 0%, #101012 60%, #070709 100%)"
           };
         });
@@ -595,6 +638,8 @@
         reelMetaLeft: "00 / SHOWREEL",
         heroCta: "Start a project",
         copyLink: "Copy link",
+        reelCount: n => `${n} reels`,
+        reelName: n => `Reel ${n}`,
         linkCopied: "Link copied",
         reelPlayLabel: "Play Showreel",
         workEyebrow: "SELECTED ARCHIVE",
@@ -658,6 +703,8 @@
         reelMetaLeft: "00 / الشوريل",
         heroCta: "ابدأ مشروعك",
         copyLink: "نسخ الرابط",
+        reelCount: n => `${n} ريلز`,
+        reelName: n => `ريل ${n}`,
         linkCopied: "تم نسخ الرابط",
         reelPlayLabel: "تشغيل الشوريل",
         workEyebrow: "أرشيف مختار",
@@ -799,6 +846,7 @@
             <div data-preview="${p.id}" class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
               ${bgContent}
               ${p.embedUrl ? PLAY_ICON : ""}
+              ${p.reels.length > 1 ? `<span class="absolute top-4 start-4 px-2.5 py-1.5 bg-obsidian/75 border border-bone/30 backdrop-blur-sm font-mono text-[11px] uppercase tracking-[0.1em] text-bone">${I18N[currentLang].reelCount(p.reels.length)}</span>` : ""}
             </div>
 
             <div class="flex items-start justify-between gap-4">
@@ -1026,6 +1074,73 @@
       openCaseModal(p.id, false);
     }
 
+    // ---------------------------------------------------------
+    // REELS: one project can hold several videos
+    // ---------------------------------------------------------
+    function showReel(p, i, autoplay = false) {
+      const player = document.getElementById("modalPlayer");
+      const panel = document.getElementById("modalPanel");
+      const reel = p.reels[i] || { url: "", aspect: p.aspect };
+      panel.classList.toggle("tall", setRatio(panel, reel.aspect));
+      document.getElementById("modalFormat").textContent = i ? reel.aspect : p.format;
+
+      if (/\.(mp4|webm)$/.test(reel.url)) {
+        player.innerHTML = `<video src="${reel.url}" class="w-full h-full object-contain bg-black" controls autoplay playsinline></video>`;
+      } else if (reel.url) {
+        const url = autoplay ? `${reel.url}${reel.url.includes("?") ? "&" : "?"}autoplay=1` : reel.url;
+        player.innerHTML = `<iframe src="${url}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        player.firstChild.title = [p.title, reel.name].filter(Boolean).join(" — ");
+      } else {
+        player.innerHTML = "";
+      }
+
+      document.querySelectorAll("#modalReelsGrid .reel").forEach((el, n) => el.setAttribute("aria-pressed", n === i));
+    }
+
+    function renderReels(p) {
+      const t = I18N[currentLang];
+      const grid = document.getElementById("modalReelsGrid");
+      grid.innerHTML = "";
+      document.getElementById("modalReels").classList.toggle("hidden", p.reels.length < 2);
+      if (p.reels.length < 2) return;
+
+      document.getElementById("modalReelsLabel").textContent = t.reelCount(p.reels.length);
+      p.reels.forEach((reel, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "reel";
+        button.style.aspectRatio = p.aspect.replace(":", " / ");
+        const label = document.createElement("span");
+        label.textContent = reel.name || t.reelName(i + 1);
+        button.append(label);
+        button.onclick = () => showReel(p, i, true);
+        grid.append(button);
+
+        reelCover(reel).then(src => {
+          if (!src) return; // no picture: the numbered tile is enough
+          const img = new Image();
+          img.alt = "";
+          img.onload = () => button.prepend(img);
+          img.src = src;
+        });
+      });
+    }
+
+    // A reel without its own cover borrows the one from Vimeo or YouTube
+    async function reelCover(reel) {
+      if (reel.cover) return reel.cover;
+      const youtube = reel.url.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/);
+      if (youtube) return `https://i.ytimg.com/vi/${youtube[1]}/hqdefault.jpg`;
+      const vimeo = reel.url.match(/player\.vimeo\.com\/video\/(\d+)(?:.*[?&]h=(\w+))?/);
+      if (!vimeo) return "";
+      try {
+        const page = `https://vimeo.com/${vimeo[1]}${vimeo[2] ? `/${vimeo[2]}` : ""}`;
+        const res = await fetch(`https://vimeo.com/api/oembed.json?width=640&url=${encodeURIComponent(page)}`);
+        reel.cover = res.ok ? (await res.json()).thumbnail_url || "" : "";
+      } catch { reel.cover = ""; }
+      return reel.cover;
+    }
+
     function openCaseModal(id, updateUrl = true) {
       const p = PROJECTS_DATA.find(item => item.id === id);
       if (!p) return;
@@ -1039,23 +1154,8 @@
       document.getElementById("modalFormat").textContent = p.format;
       document.getElementById("modalYear").textContent = p.year;
 
-      const player = document.getElementById("modalPlayer");
-      document.getElementById("modalPanel").classList.toggle("tall", setRatio(document.getElementById("modalPanel"), p.aspect));
-      if (p.embedUrl) {
-        if (p.embedUrl.endsWith(".mp4") || p.embedUrl.endsWith(".webm")) {
-          player.innerHTML = `<video src="${p.embedUrl}" class="w-full h-full object-contain bg-black" controls autoplay playsinline></video>`;
-        } else {
-          player.innerHTML = `<iframe src="${p.embedUrl}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-        }
-      } else {
-        player.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-center text-center p-8" style="background:${p.tone};">
-            <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted mb-3">${p.index} / ${p.format}</div>
-            <div class="text-xl text-bone font-medium mb-2">${p.title}</div>
-            <div class="font-mono text-[11px] text-muted max-w-md">Paste your Vimeo/YouTube embed or MP4 link into <span class="text-bone">projects.json</span> for <span class="text-bone">${p.id}</span> to stream here.</div>
-          </div>
-        `;
-      }
+      renderReels(p);
+      showReel(p, 0);
 
       stopAllPreviews();
       document.getElementById("caseModal").classList.add("open");
