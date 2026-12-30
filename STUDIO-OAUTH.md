@@ -17,3 +17,7 @@ The server accepts the numeric repository owner only. It uses OAuth authorizatio
 Preview is always selected on opening Publish. Each ten-minute review is bound to the session, branch, exact submitted gallery, covers and current head. Live requires a fresh review, typing LIVE and pressing Publish to Live. Only projects.json and referenced thumbnail files are written. Never merge the studio branch into main to publish a gallery.
 
 A 503 means settings are missing. For a 403, check the exact preview hostname, owner, installed repository, Contents permission and branch rules. If a refresh fails, sign in again. Export before clearing browser storage.
+
+## Editor 1.3
+
+`/Muzzainy-Editor-1.3.html` on the same host adds reels inside a project. It starts from the live gallery and keeps its own draft, separate from 1.2. Sign-in is shared and returns to the editor it started from. Reels are stored as text in a project's `reels` field, one per line: link | name | shape | cover.

@@ -3,44 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali Hisham — Cinematography, Editing &amp; Motion</title>
+  <title>Ali Hisham | Muzzainy Films — Cinematography, Editing &amp; Motion</title>
+  <meta name="description" content="Ali Hisham (Muzzainy Films) is a cinematographer, video editor and motion designer in Alexandria, Egypt, working with brands and agencies worldwide." />
+  <link rel="canonical" href="https://muzzainyfilms.pages.dev/" />
+  <link rel="alternate" hreflang="en" href="https://muzzainyfilms.pages.dev/" />
+  <link rel="alternate" hreflang="ar" href="https://muzzainyfilms.pages.dev/?lang=ar" />
+  <link rel="alternate" hreflang="x-default" href="https://muzzainyfilms.pages.dev/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Ali Hisham",
+    "alternateName": ["علي هشام", "Muzzainy", "Muzzainy Films"],
+    "jobTitle": "Cinematographer, video editor and motion designer",
+    "url": "https://muzzainyfilms.pages.dev/",
+    "address": { "@type": "PostalAddress", "addressLocality": "Alexandria", "addressCountry": "EG" },
+    "sameAs": ["https://www.linkedin.com/in/muzzainy/", "https://vimeo.com/muzzainy"]
+  }
+  </script>
+  <meta name="theme-color" content="#050505" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Link previews (WhatsApp, LinkedIn, X...). Image URLs must be absolute. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Muzzainy Films" />
+  <meta property="og:url" content="https://muzzainyfilms.pages.dev/" />
+  <meta property="og:title" content="Ali Hisham — Cinematography, Editing &amp; Motion" />
+  <meta property="og:description" content="Commercial ads, performance creative, and long-form storytelling. Alexandria, Egypt — available worldwide." />
+  <meta property="og:image" content="https://muzzainyfilms.pages.dev/assets/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ali Hisham — Cinematography, Editing &amp; Motion" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+
 
   <!-- Google Fonts: Space Grotesk, JetBrains Mono & Cairo (Arabic RTL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#050505',
-            charcoal: '#0D0D0F',
-            bone: '#F4F2EE',
-            muted: '#888682',
-            hairline: 'rgba(255, 255, 255, 0.08)',
-          },
-          fontFamily: {
-            sans: ['"Space Grotesk"', '"Inter"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-            arabic: ['"Cairo"', '"Space Grotesk"', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
     :root {
       --bg: #050505;
       --surface: #0D0D0F;
       --bone: #F4F2EE;
-      --muted: #888682;
+      --muted: #A8A5A0;
       --hairline: rgba(255, 255, 255, 0.08);
     }
 
@@ -118,6 +127,53 @@
       background-size: 3px 3px;
     }
 
+    /* Reel picker inside a project */
+    .reel { position: relative; display: block; overflow: hidden; background: #1b1b1e; border: 1px solid rgba(255, 255, 255, 0.14); color: var(--bone); }
+    .reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: opacity 0.25s ease; }
+    .reel:hover img, .reel[aria-pressed="true"] img { opacity: 1; }
+    .reel[aria-pressed="true"] { border-color: var(--bone); box-shadow: 0 0 0 1px var(--bone); }
+    .reel span { position: absolute; inset: auto 0 0 0; padding: 18px 6px 5px; font-size: 11px; line-height: 1.25; text-align: start; background: linear-gradient(transparent, rgba(5, 5, 5, 0.85)); overflow-wrap: anywhere; }
+    #modalPanel.tall #modalReelsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    /* Visible keyboard focus; a focused project outlines its whole card */
+    :focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+    .card-open:focus-visible { outline: none; }
+    .gallery-card:has(.card-open:focus-visible) { outline: 2px solid var(--bone); outline-offset: 8px; }
+
+    /* Silent preview: sits over the cover, invisible until the video really plays */
+    .preview {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      max-width: none;
+      transform: translate(-50%, -50%);
+      border: 0;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .preview.playing { opacity: 1; }
+
+    /* Player takes the video's own shape and never outgrows the screen */
+    #modalPlayer {
+      aspect-ratio: var(--ratio, 16 / 9);
+      width: min(100%, calc(78vh * var(--ratio-n, 1.7778)));
+    }
+    @media (min-width: 768px) {
+      #modalPanel.tall #modalBody { display: flex; align-items: stretch; }
+      #modalPanel.tall #modalPlayer { flex: none; margin: 0; width: min(50%, calc(78vh * var(--ratio-n))); }
+      #modalPanel.tall #modalDetails { flex: 1; grid-template-columns: 1fr; align-content: center; }
+      #modalPanel.tall #modalDetails > * { grid-column: auto; }
+    }
+    #showreelFrame {
+      aspect-ratio: var(--ratio, 16 / 9);
+      width: min(100%, calc(44vh * var(--ratio-n, 1.7778)));
+    }
+    @media (min-width: 768px) {
+      #showreelFrame { width: min(100%, calc(68vh * var(--ratio-n, 1.7778))); }
+    }
+
     /* Smooth modal transition */
     #caseModal.open {
       display: flex;
@@ -127,6 +183,10 @@
       from { opacity: 0; }
       to { opacity: 1; }
     }
+
+    /* Arabic letters must join up, so no letter-spacing or Latin-only mono font */
+    html[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
+    html[lang="ar"] .font-mono { font-family: "Cairo", "JetBrains Mono", monospace; }
 
     /* Minimal underline inputs for inquiry drawer */
     .minimal-input {
@@ -141,13 +201,16 @@
       transition: border-color 0.25s ease;
     }
     .minimal-input::placeholder {
-      color: #5c5a57;
+      color: #8A8782;
     }
     .minimal-input:focus {
       border-bottom-color: var(--bone);
     }
   </style>
-<style>@media(min-width:768px){#workGrid .gallery-card{grid-column:var(--placement)!important}}</style></head>
+<style>@media(min-width:768px){#workGrid .gallery-card{grid-column:var(--placement)!important}}</style>
+  <!-- Built Tailwind CSS. After changing classes, rebuild it: see tailwind/input.css -->
+  <link rel="stylesheet" href="./assets/tailwind.css" />
+</head>
 <body class="font-sans selection:bg-bone selection:text-obsidian">
 
   <!-- Ultra-subtle tactile grain -->
@@ -156,11 +219,12 @@
   <!-- =========================================================
        1. MINIMAL FIXED TOP BAR
   ========================================================== -->
-  <header class="fixed top-0 inset-x-0 z-50 bg-obsidian/80 backdrop-blur-md hairline-b">
+  <header id="siteHeader" class="fixed top-0 inset-x-0 z-50 bg-obsidian/80 backdrop-blur-md hairline-b">
     <div class="max-w-[1440px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
       <!-- Left: Wordmark -->
-      <a href="#" class="font-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-bone hover:opacity-75 transition shrink-0" data-i18n="brandWordmark">
-        ALI HISHAM
+      <a href="#" class="font-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-bone hover:opacity-75 transition shrink-0">
+        <span class="block" data-i18n="brandWordmark">ALI HISHAM</span>
+        <span class="block mt-0.5 text-[11px] tracking-[0.12em] text-muted">Muzzainy Films</span>
       </a>
 
       <!-- Right: Nav Links + EN/AR Toggle -->
@@ -177,26 +241,49 @@
           <span class="text-muted/50">/</span>
           <button id="langArBtn" onclick="setLanguage('ar')" class="text-muted hover:text-bone transition" aria-label="Arabic">AR</button>
         </div>
+
+        <!-- Mobile menu button -->
+        <button id="menuBtn" type="button" onclick="toggleMenu()" class="md:hidden -me-2 p-2 text-bone" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="w-5 h-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path id="menuIcon" d="M2 7h16M2 13h16" />
+          </svg>
+        </button>
       </div>
     </div>
+
+    <!-- Mobile menu panel -->
+    <nav id="mobileMenu" class="hidden md:hidden bg-obsidian hairline-t px-5 py-2 font-mono text-sm uppercase tracking-[0.16em] text-bone">
+      <a href="#work" onclick="toggleMenu(false)" class="block py-4" data-i18n="navWork">Work</a>
+      <a href="#about" onclick="toggleMenu(false)" class="block py-4 hairline-t" data-i18n="navAbout">About</a>
+      <a href="#contact" onclick="toggleMenu(false)" class="block py-4 hairline-t" data-i18n="navContact">Contact</a>
+      <a id="menuWhatsapp" href="#" target="_blank" rel="noopener" class="block py-4 hairline-t">WhatsApp</a>
+    </nav>
   </header>
 
   <main>
 
     <!-- =========================================================
-         2. EDITORIAL HERO + 16:9 SHOWREEL FRAME
+         2. EDITORIAL HERO + SHOWREEL
     ========================================================== -->
-    <section id="hero" class="pt-28 sm:pt-36 pb-10 sm:pb-14 px-5 sm:px-8 max-w-[1440px] mx-auto">
-  <div class="max-w-5xl">
+    <section id="hero" class="pt-28 sm:pt-36 pb-10 sm:pb-14 px-5 sm:px-8 max-w-[1440px] mx-auto md:grid md:grid-cols-12 md:gap-10 md:items-center">
+  <div class="md:col-span-7 lg:col-span-8">
     <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-5" data-i18n="heroEyebrow">
       ALEXANDRIA, EG — WORLDWIDE REMOTE
     </div>
     <h1 class="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-[-0.03em] leading-[1.04] text-bone mb-5" data-i18n="heroHeadline">
-      Ali Hisham — Cinematography, Editing &amp; Motion.
+      I shoot and edit ads for food, fashion and product brands.
     </h1>
     <p class="text-base sm:text-lg text-muted font-normal max-w-2xl leading-relaxed" data-i18n="heroSubtitle">
-      Commercial ads, performance creative, and long-form storytelling.
+      Ali Hisham — cinematography, editing &amp; motion for commercials, performance creative and long-form storytelling.
     </p>
+    <button type="button" onclick="toggleInquiryDrawer()" class="mt-7 px-6 py-3.5 bg-bone text-obsidian font-mono text-xs uppercase tracking-[0.16em] font-medium hover:opacity-85 transition" data-i18n="heroCta">
+      Start a project
+    </button>
+  </div>
+
+  <!-- Showreel: cover and format come from the project titled "Showreel" -->
+  <div id="showreel" class="hidden mt-10 md:mt-0 md:col-span-5 lg:col-span-4">
+    <div id="showreelFrame" class="relative mx-auto md:me-0 overflow-hidden bg-charcoal hairline-all"></div>
   </div>
 </section>
 
@@ -241,7 +328,7 @@
             Based in Alexandria, Egypt. Working with brands and agencies worldwide.
           </h2>
           <p class="text-sm sm:text-base text-muted leading-relaxed max-w-xl" data-i18n="aboutBio">
-            Video editor, cinematographer, and motion designer focused on commercial pacing, accurate S-Log3 color grading, tactile sound design, and practical AI-hybrid production workflows built for modern retention.
+            Video editor, cinematographer, and motion designer focused on commercial pacing, color grading in DaVinci Resolve and Dehancer, tactile sound design, and practical AI-hybrid production workflows built for modern retention.
           </p>
         </div>
 
@@ -257,7 +344,7 @@
             </div>
             <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capColor">Color Grading &amp; Finishing</span>
-              <span class="font-mono text-xs text-muted">DaVinci Resolve &middot; Sony a7S III / S-Log3</span>
+              <span class="font-mono text-xs text-muted">DaVinci Resolve &middot; Dehancer &middot; Sony a7S III</span>
             </div>
             <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <span class="text-sm sm:text-base text-bone font-medium" data-i18n="capMotion">Motion Design &amp; Compositing</span>
@@ -305,7 +392,7 @@
           <a id="linkVimeo" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">Vimeo</a>
           <a id="linkWhatsapp" href="#" target="_blank" rel="noopener" class="hover:text-bone transition">WhatsApp</a>
         </div>
-        <div>&copy; 2026 ALI HISHAM &mdash; ALEXANDRIA, EG</div>
+        <div data-i18n="copyright">&copy; 2026 ALI HISHAM / MUZZAINY FILMS &mdash; ALEXANDRIA, EG</div>
       </div>
     </footer>
 
@@ -314,46 +401,55 @@
   <!-- =========================================================
        CASE STUDY LIGHTBOX MODAL
   ========================================================== -->
-  <div id="caseModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
-    <div class="relative w-full max-w-5xl bg-charcoal hairline-all my-auto">
+  <div id="caseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-[90] hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-4 sm:p-8 overflow-y-auto">
+    <div id="modalPanel" class="relative w-full max-w-5xl bg-charcoal hairline-all my-auto">
       <!-- Top Bar -->
       <div class="flex items-center justify-between px-5 sm:px-7 py-4 hairline-b font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
         <span id="modalIndexLine">01 / COMMERCIAL</span>
         <button onclick="closeCaseModal()" class="text-bone hover:opacity-65 transition" data-i18n="modalClose">Close [ESC]</button>
       </div>
 
-      <!-- Player Area -->
-      <div id="modalPlayer" class="w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+      <!-- Player + details: stacked for wide videos, side by side for tall ones -->
+      <div id="modalBody">
+      <div id="modalPlayer" class="mx-auto bg-black flex items-center justify-center overflow-hidden">
         <!-- Populated dynamically -->
       </div>
 
       <!-- Two-Column Editorial Details -->
-      <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div id="modalDetails" class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <!-- Reel picker: only for projects with more than one video -->
+        <div id="modalReels" class="hidden md:col-span-12">
+          <div id="modalReelsLabel" class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-3"></div>
+          <div id="modalReelsGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5"></div>
+        </div>
+
         <!-- Left: Title & Breakdown -->
         <div class="md:col-span-7">
           <h3 id="modalTitle" class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-bone mb-3"></h3>
           <p id="modalBrief" class="text-sm sm:text-base text-muted leading-relaxed"></p>
+          <button type="button" onclick="copyText(location.href, I18N[currentLang].linkCopied)" class="mt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-bone border-b border-bone/40 pb-1 hover:border-bone transition" data-i18n="copyLink">Copy link</button>
         </div>
 
         <!-- Right: Structured Monospace Specs -->
         <div class="md:col-span-5 font-mono text-xs divide-y divide-white/[0.08] hairline-t hairline-b">
           <div class="py-3 flex justify-between gap-4">
             <span class="text-muted uppercase tracking-wider" data-i18n="specRole">Role</span>
-            <span id="modalRole" class="text-bone text-right"></span>
+            <span id="modalRole" class="text-bone text-end"></span>
           </div>
           <div class="py-3 flex justify-between gap-4">
             <span class="text-muted uppercase tracking-wider" data-i18n="specTools">Tools</span>
-            <span id="modalTools" class="text-bone text-right"></span>
+            <span id="modalTools" class="text-bone text-end"></span>
           </div>
           <div class="py-3 flex justify-between gap-4">
             <span class="text-muted uppercase tracking-wider" data-i18n="specFormat">Format</span>
-            <span id="modalFormat" class="text-bone text-right"></span>
+            <span id="modalFormat" class="text-bone text-end"></span>
           </div>
           <div class="py-3 flex justify-between gap-4">
             <span class="text-muted uppercase tracking-wider" data-i18n="specYear">Year</span>
-            <span id="modalYear" class="text-bone text-right"></span>
+            <span id="modalYear" class="text-bone text-end"></span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -361,45 +457,54 @@
   <!-- =========================================================
        MINIMAL INQUIRY DRAWER
   ========================================================== -->
-  <div id="inquiryDrawer" class="fixed inset-0 z-[95] hidden justify-end bg-obsidian/80 backdrop-blur-sm">
+  <div id="inquiryDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" class="fixed inset-0 z-[95] hidden justify-end bg-obsidian/80 backdrop-blur-sm">
     <div class="w-full max-w-md h-full bg-charcoal hairline-all p-7 sm:p-10 flex flex-col justify-between overflow-y-auto">
       <div>
         <div class="flex items-center justify-between mb-10 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-          <span data-i18n="drawerTitle">PROJECT INQUIRY</span>
+          <span id="drawerTitle" data-i18n="drawerTitle">PROJECT INQUIRY</span>
           <button onclick="toggleInquiryDrawer()" class="text-bone hover:opacity-65 transition" data-i18n="modalClose">Close [ESC]</button>
         </div>
 
         <form id="briefForm" onsubmit="submitBrief(event)" class="space-y-6">
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formName">Name</label>
-            <input required type="text" class="minimal-input" placeholder="Your name or agency" />
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefName" data-i18n="formName">Name</label>
+            <input required id="briefName" name="name" autocomplete="name" type="text" class="minimal-input" data-i18n-placeholder="phName" placeholder="Your name or agency" />
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formEmail">Email</label>
-            <input required type="email" class="minimal-input" placeholder="you@company.com" />
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefEmail" data-i18n="formEmail">Email</label>
+            <input required id="briefEmail" name="email" autocomplete="email" dir="ltr" type="email" class="minimal-input" data-i18n-placeholder="phEmail" placeholder="you@company.com" />
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formProject">Project Type</label>
-            <select class="minimal-input bg-charcoal">
-              <option>Commercial Ad</option>
-              <option>AI &amp; Hybrid Creative</option>
-              <option>Podcast / Social Cutdowns</option>
-              <option>Cinematography + Edit</option>
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefType" data-i18n="formProject">Project Type</label>
+            <select id="briefType" name="type" class="minimal-input bg-charcoal">
+              <option data-i18n="typeCommercial">Commercial Ad</option>
+              <option data-i18n="typeAi">AI &amp; Hybrid Creative</option>
+              <option data-i18n="typeSocial">Podcast / Social Cutdowns</option>
+              <option data-i18n="typeCine">Cinematography + Edit</option>
             </select>
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1" data-i18n="formNotes">Brief &amp; Timeline</label>
-            <textarea required rows="4" class="minimal-input resize-none" placeholder="Deliverables, target deadline, references..."></textarea>
+            <label class="block font-mono text-[11px] uppercase tracking-[0.16em] text-muted mb-1" for="briefNotes" data-i18n="formNotes">Brief &amp; Timeline</label>
+            <textarea required id="briefNotes" name="notes" rows="4" class="minimal-input resize-none" data-i18n-placeholder="phNotes" placeholder="Deliverables, target deadline, references..."></textarea>
           </div>
 
-          <button type="submit" class="w-full mt-4 py-3.5 bg-bone text-obsidian font-mono text-xs uppercase tracking-[0.18em] font-medium hover:opacity-85 transition" data-i18n="formSend">
-            Send Inquiry
+          <button type="submit" value="whatsapp" class="w-full mt-4 py-3.5 bg-bone text-obsidian font-mono text-xs uppercase tracking-[0.18em] font-medium hover:opacity-85 transition" data-i18n="formSendWhatsapp">
+            Send on WhatsApp
           </button>
+          <button type="submit" value="email" class="w-full py-3.5 border border-white/20 text-bone font-mono text-xs uppercase tracking-[0.18em] font-medium hover:border-bone transition" data-i18n="formSendEmail">
+            Send by Email
+          </button>
+
+          <!-- Shown once the brief has been handed to WhatsApp or the email app -->
+          <div id="briefStatus" class="hidden text-sm text-muted leading-relaxed" role="status">
+            <span id="briefStatusText"></span>
+            <button type="button" onclick="copyBrief()" class="text-bone underline underline-offset-4" data-i18n="copyBrief">Copy your brief</button>
+          </div>
         </form>
       </div>
 
       <div class="pt-8 font-mono text-[11px] text-muted">
-        Direct: <span id="drawerEmailText" class="text-bone"></span>
+        <span data-i18n="direct">Direct:</span> <span id="drawerEmailText" class="text-bone"></span>
       </div>
     </div>
   </div>
@@ -414,22 +519,49 @@
   ========================================================== -->
    <script>
     // ---------------------------------------------------------
-    // 1. SITE_CONFIG — Update your contact links & Showreel URL here
+    // 1. SITE_CONFIG — Update your contact links here (the showreel is the project titled "Showreel" in projects.json)
     // ---------------------------------------------------------
         const SITE_CONFIG = {
       email: "alihisham91@gmail.com",
       phone: "+201099249977",
       whatsappUrl: "https://wa.me/201099249977",
       linkedinUrl: "https://www.linkedin.com/in/muzzainy/",
-      vimeoUrl: "https://vimeo.com/muzzainy",
-      showreelUrl: "https://player.vimeo.com/video/1218836567"
+      vimeoUrl: "https://vimeo.com/muzzainy"
     };
- // Paste direct .mp4 URL or Vimeo/YouTube embed URL here
 
     // ---------------------------------------------------------
     // 2. DYNAMIC PROJECTS LOADER (Reads from projects.json)
     // ---------------------------------------------------------
     let PROJECTS_DATA = [];
+    let SHOWREEL = null;
+
+    // More videos in one project: in projects.json give it a "reels" text with one
+    // video per line (\n), after the main one in embedUrl:
+    //   "reels": "https://player.vimeo.com/video/111 | Teaser\nhttps://player.vimeo.com/video/222"
+    // Optional after the link, split by "|": a name, a shape such as 16:9, a cover image.
+    // It stays plain text because the editor's publisher refuses lists inside a project.
+    function parseReels(p, aspect) {
+      const main = { url: (p.embedUrl || "").trim(), name: p.reelName || "", aspect, cover: (p.thumbnailUrl || "").trim() };
+      const more = String(p.reels || "").split("\n").map(line => {
+        const [url, ...extras] = line.split("|").map(part => part.trim());
+        const reel = { url: toEmbed(url), name: "", aspect, cover: "" };
+        extras.forEach(extra => {
+          if (/^\d+:\d+$/.test(extra)) reel.aspect = extra;
+          else if (/\.(webp|jpe?g|png)$/i.test(extra)) reel.cover = extra;
+          else reel.name = extra;
+        });
+        return reel;
+      }).filter(reel => /^https:\/\/[^\s"<>]+$/.test(reel.url));
+      return main.url ? [main, ...more] : more;
+    }
+
+    // Accept ordinary share links as well as embed links
+    function toEmbed(url) {
+      const vimeo = url.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d+)(?:\/(\w+))?/);
+      if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}${vimeo[2] ? `?h=${vimeo[2]}` : ""}`;
+      const youtube = url.match(/^https:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?v=))([\w-]{11})/);
+      return youtube ? `https://www.youtube.com/embed/${youtube[1]}` : url;
+    }
 
     const CATEGORY_MAP = {
       commercial: "Commercials",
@@ -450,7 +582,7 @@
         }
         const rawList = Array.isArray(data) ? data : (data.projects || []);
 
-        PROJECTS_DATA = rawList.map((p, idx) => {
+        const all = rawList.map((p, idx) => {
           const rawCat = (p.category || "commercial").toLowerCase();
           const mappedCategory = CATEGORY_MAP[rawCat] || p.category || "Commercials";
           const aspect = p.aspect || "16:9";
@@ -463,7 +595,9 @@
             title: p.title || "Untitled Project",
             client: p.client || "",
             category: mappedCategory,
-            categories: Array.isArray(p.categories) ? p.categories : [mappedCategory],
+            // Work he also shot belongs under Cinematography as well
+            categories: Array.isArray(p.categories) ? p.categories
+              : [...new Set([mappedCategory, ...(/cinematography/i.test(p.role || "") ? ["Cinematography"] : [])])],
             aspect: aspect,
             colSpan: p.colSpan || (aspect === "9:16" ? "md:col-span-4" : "md:col-span-8"),
             role: p.role || "",
@@ -473,9 +607,15 @@
             brief: p.brief || p.breakdown || "",
             thumbnailUrl: (p.thumbnailUrl || "").trim(),
             embedUrl: (p.embedUrl || "").trim(),
+            reels: parseReels(p, aspect),
             tone: p.tone || "linear-gradient(155deg, #1b1b1e 0%, #101012 60%, #070709 100%)"
           };
         });
+
+        // The project titled "Showreel" plays in the hero, so it leaves the grid
+        SHOWREEL = all.find(p => /^showreel$/i.test(p.title.trim()) && p.embedUrl) || null;
+        PROJECTS_DATA = all.filter(p => p !== SHOWREEL);
+        PROJECTS_DATA.forEach((p, i) => { p.index = String(i + 1).padStart(2, "0"); });
       } catch (err) {
         console.error("Error loading projects.json:", err);
         PROJECTS_DATA = [];
@@ -493,15 +633,20 @@
         navAbout: "About",
         navContact: "Contact",
         heroEyebrow: "ALEXANDRIA, EG — WORLDWIDE REMOTE",
-        heroHeadline: "Ali Hisham — Cinematography, Editing & Motion.",
-        heroSubtitle: "Commercial ads, performance creative, and long-form storytelling.",
+        heroHeadline: "I shoot and edit ads for food, fashion and product brands.",
+        heroSubtitle: "Ali Hisham — cinematography, editing & motion for commercials, performance creative and long-form storytelling.",
         reelMetaLeft: "00 / SHOWREEL",
+        heroCta: "Start a project",
+        copyLink: "Copy link",
+        reelCount: n => `${n} reels`,
+        reelName: n => `Reel ${n}`,
+        linkCopied: "Link copied",
         reelPlayLabel: "Play Showreel",
         workEyebrow: "SELECTED ARCHIVE",
         workHeading: "Selected Work",
         aboutEyebrow: "01 / PROFILE",
         aboutStatement: "Based in Alexandria, Egypt. Working with brands and agencies worldwide.",
-        aboutBio: "Video editor, cinematographer, and motion designer focused on commercial pacing, accurate S-Log3 color grading, tactile sound design, and practical AI-hybrid production workflows built for modern retention.",
+        aboutBio: "Video editor, cinematographer, and motion designer focused on commercial pacing, color grading in DaVinci Resolve and Dehancer, tactile sound design, and practical AI-hybrid production workflows built for modern retention.",
         capabilitiesEyebrow: "02 / CAPABILITIES & PIPELINE",
         capEdit: "Editing & Storytelling",
         capColor: "Color Grading & Finishing",
@@ -520,9 +665,24 @@
         formEmail: "Email",
         formProject: "Project Type",
         formNotes: "Brief & Timeline",
-        formSend: "Send Inquiry",
+        formSendWhatsapp: "Send on WhatsApp",
+        formSendEmail: "Send by Email",
+        statusWhatsapp: "Your brief is ready in WhatsApp. Press send there to deliver it. Nothing opened?",
+        statusEmail: "Your brief is ready in your email app. Press send there to deliver it. Nothing opened?",
+        copyBrief: "Copy your brief",
+        briefCopied: "Brief copied",
+        briefIntro: "New project inquiry",
+        phName: "Your name or agency",
+        phEmail: "you@company.com",
+        phNotes: "Deliverables, target deadline, references...",
+        typeCommercial: "Commercial Ad",
+        typeAi: "AI & Hybrid Creative",
+        typeSocial: "Podcast / Social Cutdowns",
+        typeCine: "Cinematography + Edit",
+        direct: "Direct:",
+        copyright: "© 2026 ALI HISHAM / MUZZAINY FILMS — ALEXANDRIA, EG",
+        pageTitle: "Ali Hisham | Muzzainy Films — Cinematography, Editing & Motion",
         copiedToast: "Email copied to clipboard",
-        inquiryToast: "Brief received — thank you",
         filters: {
           "All": "All",
           "Commercials": "Commercials",
@@ -538,15 +698,20 @@
         navAbout: "عني",
         navContact: "تواصل",
         heroEyebrow: "الإسكندرية، مصر — متاح للعمل عن بُعد",
-        heroHeadline: "علي هشام — تصوير سينمائي، مونتاج وموشن.",
-        heroSubtitle: "إعلانات تجارية، محتوى أداء عالٍ، وسرد قصصي طويل.",
+        heroHeadline: "أصوّر إعلانات لعلامات الطعام والأزياء والمنتجات، وأتولى مونتاجها.",
+        heroSubtitle: "علي هشام — تصوير سينمائي ومونتاج وموشن للإعلانات التجارية ومحتوى الأداء والسرد القصصي الطويل.",
         reelMetaLeft: "00 / الشوريل",
+        heroCta: "ابدأ مشروعك",
+        copyLink: "نسخ الرابط",
+        reelCount: n => `${n} ريلز`,
+        reelName: n => `ريل ${n}`,
+        linkCopied: "تم نسخ الرابط",
         reelPlayLabel: "تشغيل الشوريل",
         workEyebrow: "أرشيف مختار",
         workHeading: "أبرز الأعمال",
         aboutEyebrow: "01 / نبذة",
         aboutStatement: "مقيم في الإسكندرية، مصر. أعمل مع العلامات التجارية والوكالات حول العالم.",
-        aboutBio: "مونتير، مصوّر سينمائي ومصمم موشن جرافيك متخصص في الإيقاع الإعلاني، تصحيح ألوان S-Log3، هندسة الصوت، وتقنيات الإنتاج الهجين بالذكاء الاصطناعي.",
+        aboutBio: "مونتير، مصوّر سينمائي ومصمم موشن جرافيك متخصص في الإيقاع الإعلاني، تلوين باستخدام DaVinci Resolve وDehancer، هندسة الصوت، وتقنيات الإنتاج الهجين بالذكاء الاصطناعي.",
         capabilitiesEyebrow: "02 / المهارات والأدوات",
         capEdit: "المونتاج والسرد القصصي",
         capColor: "تصحيح الألوان والتلوين",
@@ -565,9 +730,24 @@
         formEmail: "البريد الإلكتروني",
         formProject: "نوع المشروع",
         formNotes: "التفاصيل والجدول الزمني",
-        formSend: "إرسال الطلب",
+        formSendWhatsapp: "أرسل عبر واتساب",
+        formSendEmail: "أرسل بالبريد الإلكتروني",
+        statusWhatsapp: "رسالتك جاهزة في واتساب. اضغط إرسال هناك لتصلني. لم يُفتح شيء؟",
+        statusEmail: "رسالتك جاهزة في تطبيق البريد. اضغط إرسال هناك لتصلني. لم يُفتح شيء؟",
+        copyBrief: "انسخ الرسالة",
+        briefCopied: "تم نسخ الرسالة",
+        briefIntro: "طلب مشروع جديد",
+        phName: "اسمك أو اسم الوكالة",
+        phEmail: "you@company.com",
+        phNotes: "المطلوب تسليمه، الموعد النهائي، أمثلة مرجعية...",
+        typeCommercial: "إعلان تجاري",
+        typeAi: "محتوى هجين بالذكاء الاصطناعي",
+        typeSocial: "بودكاست / مقاطع سوشيال",
+        typeCine: "تصوير سينمائي + مونتاج",
+        direct: "للتواصل المباشر:",
+        copyright: "© 2026 علي هشام / Muzzainy Films — الإسكندرية، مصر",
+        pageTitle: "علي هشام | Muzzainy Films — تصوير سينمائي، مونتاج وموشن",
         copiedToast: "تم نسخ البريد الإلكتروني",
-        inquiryToast: "تم استلام طلبك — شكراً لك",
         filters: {
           "All": "الكل",
           "Commercials": "إعلانات",
@@ -578,15 +758,55 @@
       }
     };
 
+    // Arabic for text that comes from projects.json, looked up by the exact English.
+    // Text edited later without a match here simply shows in English.
+    const AR_CONTENT = {
+      "Showreel": "الشوريل",
+      "Cinematography": "تصوير سينمائي",
+      "Editing": "مونتاج",
+      "Color": "تلوين",
+      "Compositing": "دمج بصري",
+      "Motion": "موشن",
+      "Motion graphics": "موشن جرافيك",
+      "Sound": "صوت",
+      "Multicam": "مونتاج متعدد الكاميرات",
+      "A vertical brand spot for Attention Apparel, shot in a clean studio setup that keeps the focus on the clothes. I filmed it on the Sony a7S III, then edited it, designed the sound and colored it in DaVinci Resolve, using Dehancer for the film effects.": "إعلان عمودي لعلامة Attention Apparel، صُوِّر في استوديو بسيط يُبقي التركيز على الملابس. صوّرته بكاميرا Sony a7S III، ثم نفّذت المونتاج وتصميم الصوت، ولوّنته في DaVinci Resolve مع استخدام Dehancer لمؤثرات الفيلم.",
+      "A vertical reel for Örs cast iron cookware. The presenter talks straight to camera from behind the stove, with the pans always in the foreground. I shot, edited and graded it in warm kitchen tones, and added motion graphics.": "ريل عمودي لأواني Örs المصنوعة من الحديد الزهر. تتحدث مقدّمة العرض مباشرةً إلى الكاميرا من خلف الموقد، والأواني دائماً في مقدمة المشهد. صوّرته ونفّذت المونتاج والتلوين بدرجات مطبخ دافئة، وأضفت الموشن جرافيك.",
+      "A vertical food ad for Buckets Wings in Alexandria, made for paid social and brand reels. I filmed close-up, ASMR-style food shots, then cut them fast and graded them in DaVinci Resolve.": "إعلان طعام عمودي لمطعم Buckets Wings في الإسكندرية، مصمم لإعلانات السوشيال المدفوعة وريلز العلامة. صوّرت لقطات طعام قريبة بأسلوب ASMR، ثم نفّذت مونتاجاً سريع الإيقاع ولوّنتها في DaVinci Resolve.",
+      "A 45-minute cultural podcast episode, edited from two cameras and separately recorded audio. I synced and cut the full conversation, added motion graphics, and made a vertical hook clip to bring in viewers from social.": "حلقة بودكاست ثقافي مدتها 45 دقيقة، من كاميرتين وصوت مسجّل بشكل منفصل. زامنت المادة ونفّذت مونتاج الحوار كاملاً، وأضفت الموشن جرافيك، وأعددت مقطعاً عمودياً افتتاحياً لجذب المشاهدين من السوشيال."
+    };
+
+    // Translate a projects.json value; "A · B" lists are translated item by item
+    function tr(text) {
+      if (currentLang !== "ar") return text;
+      return AR_CONTENT[text] || text.split(" · ").map(part => AR_CONTENT[part.trim()] || part).join(" · ");
+    }
+
+    function categoryLabel(category) {
+      const label = I18N[currentLang].filters[category] || category;
+      return currentLang === "ar" ? label : label.toUpperCase();
+    }
+
     let currentLang = "en";
     let activeFilter = "All";
 
     // ---------------------------------------------------------
     // 4. RENDERING FUNCTIONS
     // ---------------------------------------------------------
+    const PLAY_ICON = `<span class="absolute bottom-4 end-4 w-11 h-11 rounded-full bg-obsidian/60 border border-bone/30 backdrop-blur-sm flex items-center justify-center text-bone" aria-hidden="true"><svg class="w-4 h-4 fill-current translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>`;
+
+    // "9:16" -> CSS variables that size a frame to that shape
+    function setRatio(el, aspect) {
+      const [w, h] = (/^\d+:\d+$/.test(aspect) ? aspect : "16:9").split(":").map(Number);
+      el.style.setProperty("--ratio", `${w} / ${h}`);
+      el.style.setProperty("--ratio-n", w / h);
+      return w < h;
+    }
+
     function renderFilters() {
       const bar = document.getElementById("filterBar");
-      bar.innerHTML = FILTERS.map(f => {
+      // Only offer filters that have work behind them
+      bar.innerHTML = FILTERS.filter(f => f === "All" || PROJECTS_DATA.some(p => p.categories.includes(f))).map(f => {
         const activeClass = f === activeFilter ? "active" : "";
         const label = I18N[currentLang].filters[f] || f;
         return `<button onclick="setFilter('${f}')" class="filter-tab ${activeClass}">${label}</button>`;
@@ -614,35 +834,39 @@
         const bgContent = p.thumbnailUrl
           ? `<img style="object-position:${p.x}% ${p.y}%" src="${p.thumbnailUrl}" alt="${p.title.replaceAll('&','&amp;').replaceAll('"','&quot;')}" class="card-visual w-full h-full object-cover" />`
           : `<div class="card-visual w-full h-full flex flex-col justify-between p-6" style="background:${p.tone};">
-               <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/40">${p.index} / ${p.category}</div>
+               <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-bone/40">${p.index} / ${p.category}</div>
                <div class="self-center w-12 h-12 rounded-full border border-bone/20 flex items-center justify-center text-bone/70 opacity-0 group-hover:opacity-100 transition duration-300">
                  <svg class="w-4 h-4 fill-current translate-x-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                </div>
-               <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-bone/35">${p.format} &middot; ${p.year}</div>
+               <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-bone/35">${p.format} &middot; ${p.year}</div>
              </div>`;
 
         return `
           <article style="--placement:${activeFilter==='All'? ((p.start||'auto')+' / span '+p.width) : ('auto / span '+(p.aspect==='9:16'?4:8))}" onclick="openCaseModal('${p.id}')" class="gallery-card group cursor-pointer ${spanClass}">
-            <div class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
+            <div data-preview="${p.id}" class="relative ${aspectClass} w-full overflow-hidden bg-charcoal hairline-all mb-3.5">
               ${bgContent}
+              ${p.embedUrl ? PLAY_ICON : ""}
+              ${p.reels.length > 1 ? `<span class="absolute top-4 start-4 px-2.5 py-1.5 bg-obsidian/75 border border-bone/30 backdrop-blur-sm font-mono text-[11px] uppercase tracking-[0.1em] text-bone">${I18N[currentLang].reelCount(p.reels.length)}</span>` : ""}
             </div>
 
             <div class="flex items-start justify-between gap-4">
               <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-muted mb-1">
-                  ${p.index} / ${p.category.toUpperCase()} &middot; ${p.format} &middot; ${p.year}
+                <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-muted mb-1">
+                  ${p.index} / ${categoryLabel(p.category)} &middot; ${p.format} &middot; ${p.year}
                 </div>
                 <h3 class="text-base sm:text-lg font-medium text-bone tracking-[-0.01em] group-hover:opacity-75 transition">
-                  ${p.title}
+                  <button type="button" class="card-open text-start">${tr(p.title)}</button>
                 </h3>
               </div>
-              <div class="hidden sm:block font-mono text-[10px] uppercase tracking-[0.14em] text-muted text-right max-w-[190px] leading-relaxed">
-                ${p.role}
+              <div class="hidden sm:block font-mono text-[11px] uppercase tracking-[0.06em] text-muted text-end max-w-[190px] leading-relaxed">
+                ${tr(p.role)}
               </div>
             </div>
           </article>
         `;
       }).join("");
+
+      watchPreviews();
     }
 
     // ---------------------------------------------------------
@@ -650,6 +874,11 @@
     // ---------------------------------------------------------
     function setLanguage(lang) {
       currentLang = lang;
+      const url = new URL(location.href);
+      if (lang === "ar") url.searchParams.set("lang", "ar"); else url.searchParams.delete("lang");
+      history.replaceState(history.state, "", url);
+      document.querySelector('link[rel="canonical"]').href =
+        `https://muzzainyfilms.pages.dev/${lang === "ar" ? "?lang=ar" : ""}`;
       const html = document.documentElement;
       html.setAttribute("lang", lang);
       html.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
@@ -662,76 +891,294 @@
         if (I18N[lang][key]) el.textContent = I18N[lang][key];
       });
 
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        el.placeholder = I18N[lang][el.getAttribute("data-i18n-placeholder")];
+      });
+      document.title = I18N[lang].pageTitle;
+      document.getElementById("briefStatus").classList.add("hidden");
+
       renderFilters();
       renderWorkGrid();
+      renderShowreel();
     }
 
     // ---------------------------------------------------------
     // 6. SHOWREEL PLAYBACK
     // ---------------------------------------------------------
-    function playShowreel() {
-      const poster = document.getElementById("showreelPoster");
-      const video = document.getElementById("showreelVideo");
-      const iframe = document.getElementById("showreelIframe");
-      const url = SITE_CONFIG.showreelUrl.trim();
+    function renderShowreel() {
+      const frame = document.getElementById("showreelFrame");
+      if (!SHOWREEL || frame.dataset.playing) return;
 
-      if (!url) {
-        showToast("Add SITE_CONFIG.showreelUrl to play video");
-        return;
+      setRatio(frame, SHOWREEL.aspect);
+      frame.dataset.preview = SHOWREEL.id;
+      const label = I18N[currentLang].reelPlayLabel;
+      frame.innerHTML = `
+        <button type="button" onclick="playShowreel()" class="group block w-full h-full text-start">
+          ${SHOWREEL.thumbnailUrl ? `<img src="${SHOWREEL.thumbnailUrl}" alt="" style="object-position:${SHOWREEL.x}% ${SHOWREEL.y}%" class="w-full h-full object-cover" />` : ""}
+          <span class="absolute inset-x-0 bottom-0 p-4 pt-20 bg-gradient-to-t from-obsidian to-transparent flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-bone">
+            <span class="w-11 h-11 shrink-0 rounded-full bg-bone text-obsidian flex items-center justify-center group-hover:scale-105 transition"><svg class="w-4 h-4 fill-current translate-x-0.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+            ${label}
+          </span>
+        </button>`;
+      document.getElementById("showreel").classList.remove("hidden");
+      watchPreviews();
+    }
+
+    // ---------------------------------------------------------
+    // SILENT PREVIEWS (made from each project's own video link)
+    // Showreel: loops while on screen. Projects: on hover, or on touch
+    // screens while scrolled into view. Until the player reports that time is
+    // moving, the cover stays, so a blocked or failed video changes nothing.
+    // ---------------------------------------------------------
+    const CAN_HOVER = matchMedia("(hover: hover)").matches;
+    const PREVIEWS_ON = !matchMedia("(prefers-reduced-motion: reduce)").matches
+      && !(navigator.connection && navigator.connection.saveData);
+
+    function previewUrl(url) {
+      const vimeo = url.match(/^https:\/\/player\.vimeo\.com\/video\/\d+/);
+      const youtube = url.match(/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/);
+      if (vimeo) {
+        const query = new URLSearchParams(url.split("?")[1] || ""); // keeps ?h= on unlisted videos
+        Object.entries({ background: 1, autoplay: 1, muted: 1, loop: 1, autopause: 0, controls: 0, dnt: 1 })
+          .forEach(([key, value]) => query.set(key, value));
+        return `${vimeo[0]}?${query}`;
       }
+      if (youtube) return `${youtube[0]}?autoplay=1&mute=1&controls=0&loop=1&playlist=${youtube[1]}&playsinline=1&disablekb=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      return "";
+    }
 
-      poster.classList.add("hidden");
-      if (url.endsWith(".mp4") || url.endsWith(".webm")) {
-        video.src = url;
-        video.classList.remove("hidden");
-        video.play();
+    function startPreview(frame) {
+      const p = [SHOWREEL, ...PROJECTS_DATA].find(item => item && item.id === frame.dataset.preview);
+      const cover = frame.querySelector("img");
+      if (!p || !cover || frame.querySelector(".preview")) return;
+
+      const isFile = /\.(mp4|webm)$/.test(p.embedUrl);
+      const src = isFile ? p.embedUrl : previewUrl(p.embedUrl);
+      if (!src) return;
+
+      const el = document.createElement(isFile ? "video" : "iframe");
+      el.className = "preview";
+      el.tabIndex = -1;
+      el.setAttribute("aria-hidden", "true");
+
+      // Fill the frame without black bars, whatever the video's shape
+      const [w, h] = p.aspect.split(":").map(Number);
+      el.style.aspectRatio = `${w} / ${h}`;
+      el.style[w / h < frame.clientWidth / frame.clientHeight ? "width" : "height"] = "101%";
+
+      if (isFile) {
+        Object.assign(el, { muted: true, loop: true, autoplay: true, playsInline: true });
+        el.addEventListener("playing", () => el.classList.add("playing"));
       } else {
-        iframe.src = url.includes("?") ? `${url}&autoplay=1` : `${url}?autoplay=1`;
-        iframe.classList.remove("hidden");
+        el.allow = "autoplay";
+        el.addEventListener("load", () => askForProgress(el));
       }
+      el.src = src;
+      cover.after(el);
+    }
+
+    function stopPreview(frame) {
+      frame.querySelector(".preview")?.remove();
+    }
+
+    function stopAllPreviews() {
+      document.querySelectorAll("[data-preview]").forEach(stopPreview);
+    }
+
+    function askForProgress(iframe) {
+      const origin = new URL(iframe.src).origin;
+      const request = origin.includes("vimeo")
+        ? { method: "addEventListener", value: "timeupdate" }
+        : { event: "listening", id: 1, channel: "widget" };
+      iframe.contentWindow?.postMessage(JSON.stringify(request), origin);
+    }
+
+    window.addEventListener("message", e => {
+      if (!/^https:\/\/(player\.vimeo\.com|www\.youtube(-nocookie)?\.com)$/.test(e.origin)) return;
+      const el = [...document.querySelectorAll("iframe.preview")].find(f => f.contentWindow === e.source);
+      if (!el) return;
+      let msg = e.data;
+      try { if (typeof msg === "string") msg = JSON.parse(msg); } catch { return; }
+      if (msg?.event === "ready") askForProgress(el);
+      const seconds = msg?.data?.seconds ?? msg?.info?.currentTime ?? 0;
+      if (seconds > 0) el.classList.add("playing");
+    });
+
+    const previewObserver = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+      const busy = document.body.style.overflow === "hidden"; // a project or the form is open
+      if (isIntersecting && !busy) startPreview(target); else stopPreview(target);
+    }), { threshold: 0.6 });
+
+    function watchPreviews() {
+      previewObserver.disconnect();
+      if (!PREVIEWS_ON) return;
+      document.querySelectorAll("[data-preview]").forEach(frame => {
+        if (!CAN_HOVER || frame.id === "showreelFrame") {
+          previewObserver.observe(frame);
+          return;
+        }
+        const card = frame.closest(".gallery-card");
+        let timer;
+        card.onmouseenter = () => { timer = setTimeout(() => startPreview(frame), 120); };
+        card.onmouseleave = () => { clearTimeout(timer); stopPreview(frame); };
+      });
+    }
+
+    function playShowreel() {
+      const frame = document.getElementById("showreelFrame");
+      const url = SHOWREEL.embedUrl;
+      frame.dataset.playing = "1";
+      delete frame.dataset.preview;
+      watchPreviews();
+      frame.innerHTML = /\.(mp4|webm)$/.test(url)
+        ? `<video src="${url}" class="w-full h-full bg-black" controls autoplay playsinline></video>`
+        : `<iframe src="${url}${url.includes("?") ? "&" : "?"}autoplay=1" title="Showreel" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
     }
 
     // ---------------------------------------------------------
     // 7. CASE STUDY MODAL
     // ---------------------------------------------------------
-    function openCaseModal(id) {
+    // While a dialog is open the page behind it can't be tabbed into; closing
+    // it puts focus back on whatever opened it
+    let dialogOpener = null;
+
+    function lockPage(dialog) {
+      if (dialog) dialogOpener = document.activeElement;
+      document.querySelectorAll("body > header, body > main").forEach(el => { el.inert = !!dialog; });
+      if (dialog) dialog.querySelector("button").focus({ preventScroll: true });
+      else { dialogOpener?.focus({ preventScroll: true }); dialogOpener = null; }
+    }
+
+    // ---------------------------------------------------------
+    // SHAREABLE LINKS: #buckets-wings opens a project, ?lang=ar opens in Arabic.
+    // A project's link is made from its title; its id works too.
+    // ---------------------------------------------------------
+    function projectSlug(p) {
+      const slug = p.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return !slug || document.getElementById(slug) ? p.id : slug;
+    }
+
+    function projectFromUrl() {
+      const hash = location.hash.slice(1).toLowerCase();
+      return hash && (PROJECTS_DATA.find(p => projectSlug(p) === hash)
+        || PROJECTS_DATA.find(p => p.id.toLowerCase() === hash));
+    }
+
+    // Follow the address bar: first load, Back/Forward, or a pasted link
+    function syncProjectWithUrl() {
+      const p = projectFromUrl();
+      hideCaseModal();
+      if (!p) return;
+      document.querySelector(`[data-preview="${p.id}"]`)?.scrollIntoView({ block: "center", behavior: "instant" });
+      openCaseModal(p.id, false);
+    }
+
+    // ---------------------------------------------------------
+    // REELS: one project can hold several videos
+    // ---------------------------------------------------------
+    function showReel(p, i, autoplay = false) {
+      const player = document.getElementById("modalPlayer");
+      const panel = document.getElementById("modalPanel");
+      const reel = p.reels[i] || { url: "", aspect: p.aspect };
+      panel.classList.toggle("tall", setRatio(panel, reel.aspect));
+      document.getElementById("modalFormat").textContent = i ? reel.aspect : p.format;
+
+      if (/\.(mp4|webm)$/.test(reel.url)) {
+        player.innerHTML = `<video src="${reel.url}" class="w-full h-full object-contain bg-black" controls autoplay playsinline></video>`;
+      } else if (reel.url) {
+        const url = autoplay ? `${reel.url}${reel.url.includes("?") ? "&" : "?"}autoplay=1` : reel.url;
+        player.innerHTML = `<iframe src="${url}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        player.firstChild.title = [p.title, reel.name].filter(Boolean).join(" — ");
+      } else {
+        player.innerHTML = "";
+      }
+
+      document.querySelectorAll("#modalReelsGrid .reel").forEach((el, n) => el.setAttribute("aria-pressed", n === i));
+    }
+
+    function renderReels(p) {
+      const t = I18N[currentLang];
+      const grid = document.getElementById("modalReelsGrid");
+      grid.innerHTML = "";
+      document.getElementById("modalReels").classList.toggle("hidden", p.reels.length < 2);
+      if (p.reels.length < 2) return;
+
+      document.getElementById("modalReelsLabel").textContent = t.reelCount(p.reels.length);
+      p.reels.forEach((reel, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "reel";
+        button.style.aspectRatio = p.aspect.replace(":", " / ");
+        const label = document.createElement("span");
+        label.textContent = reel.name || t.reelName(i + 1);
+        button.append(label);
+        button.onclick = () => showReel(p, i, true);
+        grid.append(button);
+
+        reelCover(reel).then(src => {
+          if (!src) return; // no picture: the numbered tile is enough
+          const img = new Image();
+          img.alt = "";
+          img.onload = () => button.prepend(img);
+          img.src = src;
+        });
+      });
+    }
+
+    // A reel without its own cover borrows the one from Vimeo or YouTube
+    async function reelCover(reel) {
+      if (reel.cover) return reel.cover;
+      const youtube = reel.url.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/);
+      if (youtube) return `https://i.ytimg.com/vi/${youtube[1]}/hqdefault.jpg`;
+      const vimeo = reel.url.match(/player\.vimeo\.com\/video\/(\d+)(?:.*[?&]h=(\w+))?/);
+      if (!vimeo) return "";
+      try {
+        const page = `https://vimeo.com/${vimeo[1]}${vimeo[2] ? `/${vimeo[2]}` : ""}`;
+        const res = await fetch(`https://vimeo.com/api/oembed.json?width=640&url=${encodeURIComponent(page)}`);
+        reel.cover = res.ok ? (await res.json()).thumbnail_url || "" : "";
+      } catch { reel.cover = ""; }
+      return reel.cover;
+    }
+
+    function openCaseModal(id, updateUrl = true) {
       const p = PROJECTS_DATA.find(item => item.id === id);
       if (!p) return;
+      if (updateUrl) history.pushState({ project: p.id }, "", `#${projectSlug(p)}`);
 
-      document.getElementById("modalIndexLine").textContent = `${p.index} / ${p.category.toUpperCase()} · ${p.client.toUpperCase()}`;
-      document.getElementById("modalTitle").textContent = p.title;
-      document.getElementById("modalBrief").textContent = p.brief;
-      document.getElementById("modalRole").textContent = p.role;
+      document.getElementById("modalIndexLine").textContent = [`${p.index} / ${categoryLabel(p.category)}`, p.client.toUpperCase()].filter(Boolean).join(" · ");
+      document.getElementById("modalTitle").textContent = tr(p.title);
+      document.getElementById("modalBrief").textContent = tr(p.brief);
+      document.getElementById("modalRole").textContent = tr(p.role);
       document.getElementById("modalTools").textContent = p.tools;
       document.getElementById("modalFormat").textContent = p.format;
       document.getElementById("modalYear").textContent = p.year;
 
-      const player = document.getElementById("modalPlayer");
-      if (p.embedUrl) {
-        if (p.embedUrl.endsWith(".mp4") || p.embedUrl.endsWith(".webm")) {
-          player.innerHTML = `<video src="${p.embedUrl}" class="w-full h-full object-contain bg-black" controls autoplay playsinline></video>`;
-        } else {
-          player.innerHTML = `<iframe src="${p.embedUrl}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-        }
-      } else {
-        player.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-center text-center p-8" style="background:${p.tone};">
-            <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted mb-3">${p.index} / ${p.format}</div>
-            <div class="text-xl text-bone font-medium mb-2">${p.title}</div>
-            <div class="font-mono text-[11px] text-muted max-w-md">Paste your Vimeo/YouTube embed or MP4 link into <span class="text-bone">projects.json</span> for <span class="text-bone">${p.id}</span> to stream here.</div>
-          </div>
-        `;
-      }
+      renderReels(p);
+      showReel(p, 0);
 
+      stopAllPreviews();
       document.getElementById("caseModal").classList.add("open");
       document.body.style.overflow = "hidden";
+      lockPage(document.getElementById("caseModal"));
     }
 
     function closeCaseModal() {
+      if (!document.getElementById("caseModal").classList.contains("open")) return;
+      hideCaseModal();
+      // Opened from the page: step back over it. Opened from a link: just drop the link.
+      if (history.state?.project) history.back();
+      else history.replaceState(null, "", location.pathname + location.search);
+    }
+
+    function hideCaseModal() {
       const modal = document.getElementById("caseModal");
+      if (!modal.classList.contains("open")) return;
       modal.classList.remove("open");
       document.getElementById("modalPlayer").innerHTML = "";
       document.body.style.overflow = "";
+      lockPage(null);
+      watchPreviews();
     }
 
     // ---------------------------------------------------------
@@ -743,23 +1190,65 @@
       drawer.classList.toggle("hidden", !isHidden);
       drawer.classList.toggle("flex", isHidden);
       document.body.style.overflow = isHidden ? "hidden" : "";
+      lockPage(isHidden ? drawer : null);
+      if (isHidden) stopAllPreviews(); else watchPreviews();
     }
+
+    // The site has no server, so the brief is handed to the visitor's own
+    // WhatsApp or email app. Never claim it was received: they still press send.
+    let lastBrief = "";
 
     function submitBrief(e) {
       e.preventDefault();
-      e.target.reset();
-      toggleInquiryDrawer();
-      showToast(I18N[currentLang].inquiryToast);
+      const t = I18N[currentLang];
+      const val = id => document.getElementById(id).value.trim();
+      const via = e.submitter && e.submitter.value === "email" ? "email" : "whatsapp";
+      const subject = `${t.briefIntro} — ${val("briefName")}`;
+
+      lastBrief = [
+        t.briefIntro,
+        "",
+        `${t.formName}: ${val("briefName")}`,
+        `${t.formEmail}: ${val("briefEmail")}`,
+        `${t.formProject}: ${val("briefType")}`,
+        "",
+        val("briefNotes")
+      ].join("\n");
+
+      if (via === "email") {
+        window.location.href = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBrief.replace(/\r?\n/g, "\r\n"))}`;
+      } else {
+        window.open(`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(lastBrief)}`, "_blank", "noopener");
+      }
+
+      document.getElementById("briefStatusText").textContent = via === "email" ? t.statusEmail : t.statusWhatsapp;
+      document.getElementById("briefStatus").classList.remove("hidden");
     }
 
-    function copyEmail() {
-      const temp = document.createElement("input");
-      temp.value = SITE_CONFIG.email;
+    function copyText(text, toast) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand("copy");
       document.body.removeChild(temp);
-      showToast(I18N[currentLang].copiedToast);
+      showToast(toast);
+    }
+
+    function copyBrief() {
+      copyText(lastBrief, I18N[currentLang].briefCopied);
+    }
+
+    function toggleMenu(open) {
+      const menu = document.getElementById("mobileMenu");
+      const show = open ?? menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", !show);
+      document.getElementById("menuBtn").setAttribute("aria-expanded", show);
+      document.getElementById("menuIcon").setAttribute("d", show ? "M4 4l12 12M16 4L4 16" : "M2 7h16M2 13h16");
+    }
+
+    function copyEmail() {
+      copyText(SITE_CONFIG.email, I18N[currentLang].copiedToast);
     }
 
     function showToast(msg) {
@@ -781,14 +1270,21 @@
       document.getElementById("linkLinkedin").href = SITE_CONFIG.linkedinUrl;
       document.getElementById("linkVimeo").href = SITE_CONFIG.vimeoUrl;
       document.getElementById("linkWhatsapp").href = SITE_CONFIG.whatsappUrl;
+      document.getElementById("menuWhatsapp").href = SITE_CONFIG.whatsappUrl;
+
+      if (new URLSearchParams(location.search).get("lang") === "ar") setLanguage("ar");
 
       await loadProjects();
       renderFilters();
       renderWorkGrid();
+      renderShowreel();
+      if (projectFromUrl()) syncProjectWithUrl();
+      window.addEventListener("popstate", syncProjectWithUrl);
 
       document.addEventListener("keydown", e => {
         if (e.key === "Escape") {
           closeCaseModal();
+          toggleMenu(false);
           const drawer = document.getElementById("inquiryDrawer");
           if (!drawer.classList.contains("hidden")) toggleInquiryDrawer();
         }

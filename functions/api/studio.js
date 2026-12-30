@@ -1,6 +1,6 @@
 const preview='studio-thumbnails-12'
 const origin='https://studio-thumbnails-12.muzzainyfilms.pages.dev'
-const editor='/Muzzainy-Editor-1.2.html'
+const editor='/Muzzainy-Editor-1.2.html', editor13='/Muzzainy-Editor-1.3.html'
 const callback=origin+'/api/studio'
 const repo='repos/alihisham91-hub/Video-Editor-portfolio/'
 const owner=356239391
@@ -61,17 +61,18 @@ export async function onRequest({request,env}){
   if(!action&&request.method==='GET'){
    const flow=await open('login',read('login'))
    cookie('login','',0)
-   if(!flow||flow.state!==url.searchParams.get('state')||!url.searchParams.get('code'))return redirect(editor+'?auth=cancelled')
+   const page=flow?.page==='1.3'?editor13:editor
+   if(!flow||flow.state!==url.searchParams.get('state')||!url.searchParams.get('code'))return redirect(page+'?auth=cancelled')
    session={...await exchange({code:url.searchParams.get('code'),redirect_uri:callback,code_verifier:flow.verifier,repository_id:1509071799}),sid:random()}
    if((await github('user')).id!==owner)fail(403,'Only the portfolio owner can sign in.')
    if(!(await github(repo.slice(0,-1))).permissions?.push)fail(403,'Install the GitHub App on Video-Editor-portfolio with Contents read and write.')
    cookie('session',await seal('session',session,days),days)
-   return redirect(editor+'?auth=connected')
+   return redirect(page+'?auth=connected')
   }
   if(request.method!=='POST'||request.headers.get('Origin')!==origin||request.headers.get('X-Studio')!=='1'||!request.headers.get('Content-Type')?.startsWith('application/json'))fail(403,'Invalid studio request.')
   if(action==='login'){
-   const state=random(),verifier=random()
-   cookie('login',await seal('login',{state,verifier},600),600)
+   const state=random(),verifier=random(),page=(await request.json().catch(()=>({}))).editor==='1.3'?'1.3':'1.2'
+   cookie('login',await seal('login',{state,verifier,page},600),600)
    return reply({url:'https://github.com/login/oauth/authorize?'+new URLSearchParams({client_id,state,redirect_uri:callback,code_challenge:await digest(verifier),code_challenge_method:'S256',allow_signup:'false'})})
   }
   if(action==='logout'){cookie('session','',0);cookie('login','',0);return reply({connected:false})}
@@ -105,6 +106,7 @@ export async function onRequest({request,env}){
     if(!/^\.\/thumbnails\/[\w.-]+$/i.test(p.thumbnailUrl))fail(400,'Invalid cover path.')
     covers.add(p.thumbnailUrl.slice(2))
    }
+   for(const part of String(p.reels||'').split(/[|\n]/))if(/^\s*\.\/thumbnails\/[\w.-]+\s*$/.test(part))covers.add(part.trim().slice(2))
   }
   const git=(path,...args)=>github(repo+'git/'+path,...args)
   async function snapshot(name){
