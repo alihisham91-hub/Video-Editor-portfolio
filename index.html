@@ -145,7 +145,7 @@
     }
     #showreelFrame {
       aspect-ratio: var(--ratio, 16 / 9);
-      width: min(100%, calc(52vh * var(--ratio-n, 1.7778)));
+      width: min(100%, calc(44vh * var(--ratio-n, 1.7778)));
     }
     @media (min-width: 768px) {
       #showreelFrame { width: min(100%, calc(68vh * var(--ratio-n, 1.7778))); }
@@ -252,6 +252,9 @@
     <p class="text-base sm:text-lg text-muted font-normal max-w-2xl leading-relaxed" data-i18n="heroSubtitle">
       Ali Hisham — cinematography, editing &amp; motion for commercials, performance creative and long-form storytelling.
     </p>
+    <button type="button" onclick="toggleInquiryDrawer()" class="mt-7 px-6 py-3.5 bg-bone text-obsidian font-mono text-xs uppercase tracking-[0.16em] font-medium hover:opacity-85 transition" data-i18n="heroCta">
+      Start a project
+    </button>
   </div>
 
   <!-- Showreel: cover and format come from the project titled "Showreel" -->
@@ -394,6 +397,7 @@
         <div class="md:col-span-7">
           <h3 id="modalTitle" class="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-bone mb-3"></h3>
           <p id="modalBrief" class="text-sm sm:text-base text-muted leading-relaxed"></p>
+          <button type="button" onclick="copyText(location.href, I18N[currentLang].linkCopied)" class="mt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-bone border-b border-bone/40 pb-1 hover:border-bone transition" data-i18n="copyLink">Copy link</button>
         </div>
 
         <!-- Right: Structured Monospace Specs -->
@@ -573,6 +577,9 @@
         heroHeadline: "I shoot and edit ads for food, fashion and product brands.",
         heroSubtitle: "Ali Hisham — cinematography, editing & motion for commercials, performance creative and long-form storytelling.",
         reelMetaLeft: "00 / SHOWREEL",
+        heroCta: "Start a project",
+        copyLink: "Copy link",
+        linkCopied: "Link copied",
         reelPlayLabel: "Play Showreel",
         workEyebrow: "SELECTED ARCHIVE",
         workHeading: "Selected Work",
@@ -633,6 +640,9 @@
         heroHeadline: "أصوّر إعلانات لعلامات الطعام والأزياء والمنتجات، وأتولى مونتاجها.",
         heroSubtitle: "علي هشام — تصوير سينمائي ومونتاج وموشن للإعلانات التجارية ومحتوى الأداء والسرد القصصي الطويل.",
         reelMetaLeft: "00 / الشوريل",
+        heroCta: "ابدأ مشروعك",
+        copyLink: "نسخ الرابط",
+        linkCopied: "تم نسخ الرابط",
         reelPlayLabel: "تشغيل الشوريل",
         workEyebrow: "أرشيف مختار",
         workHeading: "أبرز الأعمال",
@@ -800,6 +810,9 @@
     // ---------------------------------------------------------
     function setLanguage(lang) {
       currentLang = lang;
+      const url = new URL(location.href);
+      if (lang === "ar") url.searchParams.set("lang", "ar"); else url.searchParams.delete("lang");
+      history.replaceState(history.state, "", url);
       const html = document.documentElement;
       html.setAttribute("lang", lang);
       html.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
@@ -970,9 +983,35 @@
       else { dialogOpener?.focus({ preventScroll: true }); dialogOpener = null; }
     }
 
-    function openCaseModal(id) {
+    // ---------------------------------------------------------
+    // SHAREABLE LINKS: #buckets-wings opens a project, ?lang=ar opens in Arabic.
+    // A project's link is made from its title; its id works too.
+    // ---------------------------------------------------------
+    function projectSlug(p) {
+      const slug = p.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return !slug || document.getElementById(slug) ? p.id : slug;
+    }
+
+    function projectFromUrl() {
+      const hash = location.hash.slice(1).toLowerCase();
+      return hash && (PROJECTS_DATA.find(p => projectSlug(p) === hash)
+        || PROJECTS_DATA.find(p => p.id.toLowerCase() === hash));
+    }
+
+    // Follow the address bar: first load, Back/Forward, or a pasted link
+    function syncProjectWithUrl() {
+      const p = projectFromUrl();
+      hideCaseModal();
+      if (!p) return;
+      document.querySelector(`[data-preview="${p.id}"]`)?.scrollIntoView({ block: "center", behavior: "instant" });
+      openCaseModal(p.id, false);
+    }
+
+    function openCaseModal(id, updateUrl = true) {
       const p = PROJECTS_DATA.find(item => item.id === id);
       if (!p) return;
+      if (updateUrl) history.pushState({ project: p.id }, "", `#${projectSlug(p)}`);
 
       document.getElementById("modalIndexLine").textContent = [`${p.index} / ${categoryLabel(p.category)}`, p.client.toUpperCase()].filter(Boolean).join(" · ");
       document.getElementById("modalTitle").textContent = tr(p.title);
@@ -1007,6 +1046,14 @@
     }
 
     function closeCaseModal() {
+      if (!document.getElementById("caseModal").classList.contains("open")) return;
+      hideCaseModal();
+      // Opened from the page: step back over it. Opened from a link: just drop the link.
+      if (history.state?.project) history.back();
+      else history.replaceState(null, "", location.pathname + location.search);
+    }
+
+    function hideCaseModal() {
       const modal = document.getElementById("caseModal");
       if (!modal.classList.contains("open")) return;
       modal.classList.remove("open");
@@ -1107,10 +1154,14 @@
       document.getElementById("linkWhatsapp").href = SITE_CONFIG.whatsappUrl;
       document.getElementById("menuWhatsapp").href = SITE_CONFIG.whatsappUrl;
 
+      if (new URLSearchParams(location.search).get("lang") === "ar") setLanguage("ar");
+
       await loadProjects();
       renderFilters();
       renderWorkGrid();
       renderShowreel();
+      if (projectFromUrl()) syncProjectWithUrl();
+      window.addEventListener("popstate", syncProjectWithUrl);
 
       document.addEventListener("keydown", e => {
         if (e.key === "Escape") {
