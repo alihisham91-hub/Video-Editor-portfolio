@@ -1,0 +1,2 @@
+# Serve the Google Search Console file at its exact address, without the usual .html redirect
+/google2867d7c0e22d393f.html /google2867d7c0e22d393f 200
