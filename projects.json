@@ -67,20 +67,21 @@
       "x": 50
     },
     {
-      "id": "eskandarani",
-      "index": "05",
-      "title": "Omar Eskandarani Podcast",
-      "client": "Omar Eskandarani",
-      "category": "social",
-      "year": "2026",
-      "aspect": "16:9",
-      "role": "Editing · Multicam · Motion",
-      "tools": "Premiere Pro · After Effects · Whisper",
-      "breakdown": "45-minute cultural podcast edit plus high-retention vertical hook clip cut for social reach.",
-      "thumbnailUrl": "./thumbnails/eskandarani-44e8c9a249164b9f456121f5.webp",
-      "embedUrl": "https://www.youtube.com/embed/xqTtYrGDSag",
+      "id": "project-1798729893344",
+      "title": "World Cup Raffle",
+      "aspect": "9:16",
+      "category": "commercial",
+      "thumbnailUrl": "./thumbnails/project-1798729893344-4b8fcdfd0cf5c510c48e8449.webp",
+      "embedUrl": "https://player.vimeo.com/video/1218906444",
+      "start": 0,
+      "client": "City Centre",
       "y": 50,
-      "x": 50
+      "x": 50,
+      "year": "2026",
+      "role": "Videographer - Video Editor",
+      "tools": "Premiere Pro",
+      "breakdown": "Event coverage for City Centre Alexandria — shot a reel for their “Shop, Win, Cheer” world cup raffle event.",
+      "index": "05"
     },
     {
       "id": "buckets",
@@ -95,6 +96,22 @@
       "breakdown": "Fast-paced food & beverage commercial designed for paid social and brand reels.",
       "thumbnailUrl": "./thumbnails/buckets-bfe76ca137a3ee4d20182deb.webp",
       "embedUrl": "https://player.vimeo.com/video/1220393441",
+      "y": 50,
+      "x": 50
+    },
+    {
+      "id": "eskandarani",
+      "index": "07",
+      "title": "Omar Eskandarani Podcast",
+      "client": "Omar Eskandarani",
+      "category": "social",
+      "year": "2026",
+      "aspect": "16:9",
+      "role": "Editing · Multicam · Motion",
+      "tools": "Premiere Pro · After Effects · Whisper",
+      "breakdown": "45-minute cultural podcast edit plus high-retention vertical hook clip cut for social reach.",
+      "thumbnailUrl": "./thumbnails/eskandarani-44e8c9a249164b9f456121f5.webp",
+      "embedUrl": "https://www.youtube.com/embed/xqTtYrGDSag",
       "y": 50,
       "x": 50
     }
