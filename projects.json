@@ -84,8 +84,27 @@
       "index": "05"
     },
     {
+      "id": "project-1798776269304",
+      "title": "Fouly Advocates | Talking-head reel",
+      "aspect": "9:16",
+      "category": "commercial",
+      "thumbnailUrl": "./thumbnails/project-1798776269304-a98b16eb42b3a9ea942b5e3e.webp",
+      "embedUrl": "https://player.vimeo.com/video/1259058249",
+      "start": 0,
+      "y": 50,
+      "x": 50,
+      "titleAr": "الفولي للمحاماة | ريل",
+      "client": "Fouly Advocates",
+      "year": "2026",
+      "role": "Videographer · Video Editor",
+      "roleAr": "مصور فيديو · مونتير",
+      "breakdown": "Promotional and brand video edit for El Fouly, focused on clean pacing, visual rhythm, and custom motion graphics.",
+      "briefAr": "فيديو ترويجي للفولي، بإيقاع مونتاج واضح وتناغم بصري وموشن جرافيك مصمم خصيصًا.",
+      "index": "06"
+    },
+    {
       "id": "buckets",
-      "index": "06",
+      "index": "07",
       "title": "Buckets Wings",
       "client": "Buckets Wings",
       "category": "commercial",
@@ -101,7 +120,7 @@
     },
     {
       "id": "eskandarani",
-      "index": "07",
+      "index": "08",
       "title": "Omar Eskandarani Podcast",
       "client": "Omar Eskandarani",
       "category": "social",
