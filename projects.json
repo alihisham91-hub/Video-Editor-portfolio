@@ -27,29 +27,29 @@
       "aspect": "9:16",
       "role": "Editing · Compositing · Motion · Sound",
       "tools": "Adobe Premiere · After Effects · DaVinci Resolve ·",
-      "breakdown": "A vertical showreel of my recent work: interviews, podcasts and live talks, followed by product pieces, including Vaseline and Örs cast iron cookware, and bridal fashion.",
+      "breakdown": "9:16 paid-social spec pairing AI-generated midday sunlight atmosphere with masked product compositing and Liquid Glass motion graphics.",
       "thumbnailUrl": "./thumbnails/vaseline-62ab889b3dcfe08d6618bdec.webp",
       "embedUrl": "https://player.vimeo.com/video/1218836567",
       "y": 50,
-      "x": 50,
-      "briefAr": "شوريل عمودي من أحدث أعمالي: لقاءات وبودكاست وندوات، يليها تصوير منتجات، منها فازلين وأواني Örs المصنوعة من الحديد الزهر، وأزياء عرائس."
+      "x": 50
     },
     {
       "id": "glc",
       "index": "03",
-      "title": "Örs | Cast Iron Cookware Reel",
+      "title": "Iron Cast | Cast Iron Cookware Reel",
       "client": "Örs Cookware",
       "category": "commercial",
       "year": "2026",
       "aspect": "9:16",
       "role": "Cinematography · Editing · Color · Motion graphics",
       "tools": "Sony a7S III · DaVinci Resolve",
-      "breakdown": "A vertical reel for Örs cast iron cookware. The presenter talks straight to camera from behind the stove, with the pans always in the foreground. I shot, edited and graded it in warm kitchen tones, and added motion graphics.",
+      "breakdown": "A vertical social media reel for Iron Cast, featuring cast iron cookware in a warm, styled kitchen. A presenter talks directly to camera from behind the stove, with the pans front and center.",
       "thumbnailUrl": "./thumbnails/glc-4b736fae0863196343852a63.webp",
       "embedUrl": "https://player.vimeo.com/video/1258663789",
       "start": 0,
       "y": 50,
-      "x": 50
+      "x": 50,
+      "reels": "https://player.vimeo.com/video/1259163312 | Iron Cast Cast Iron Cookware Reel | ./thumbnails/glc-72aa7b2eb300ef39151ce5fb.webp"
     },
     {
       "id": "attention",
